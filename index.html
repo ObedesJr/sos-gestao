@@ -94,7 +94,7 @@ textarea{min-height:70px;resize:vertical}
 .monthbar button{background:#fff;border:1px solid var(--line);border-radius:10px;width:40px;height:40px;font-size:20px;cursor:pointer}
 .monthbar b{font-size:17px}
 /* modal */
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:35;display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
 .sheet .top{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-16px;background:var(--bg);padding:6px 0 10px;z-index:2}
 .sheet .top h2{margin:0}
@@ -278,6 +278,30 @@ textarea{min-height:70px;resize:vertical}
 .tl .ev.orc:before{background:var(--yel)}
 .tl .ev .t{font-weight:700;font-size:14px}.tl .ev .s{font-size:12.5px;color:var(--mut)}
 .cl-it .av{width:40px;height:40px;border-radius:50%;background:#eee;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.emg-btn{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;background:#c2372b;color:#fff;font:700 15px var(--font);padding:12px 16px;cursor:pointer;margin:0 0 14px}
+.emg-btn svg{width:22px;height:22px;flex:none}.emg-btn span{flex:1;text-align:left}
+.emg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.emg a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.emg a b{font:900 30px "Inter Display",var(--font);color:#c2372b;letter-spacing:-.02em;line-height:1.05}
+.emg a span{font-size:13.5px;font-weight:700;line-height:1.25}
+.emg a small{font-size:11.5px;color:var(--mut);line-height:1.3}
+.emg a i{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;background:#fde8e6;color:#c2372b;display:grid;place-items:center;font-style:normal}
+.emg a i svg{width:16px;height:16px}
+.emg a:last-child:nth-child(even){grid-column:span 2}
+.emg a.big{grid-column:span 2;flex-direction:row;align-items:center;gap:14px;background:#c2372b;border-color:#c2372b;color:#fff}
+.emg a.big b{color:#fff;font-size:40px}.emg a.big small{color:#ffd9d4}.emg a.big i{background:rgba(255,255,255,.2);color:#fff;position:static;margin-left:auto;width:44px;height:44px}
+details.tip{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+details.tip summary{list-style:none;cursor:pointer;padding:13px 14px;font-weight:700;display:flex;justify-content:space-between;gap:10px}
+details.tip summary::-webkit-details-marker{display:none}
+details.tip summary:after{content:"+";font-weight:900;color:var(--mut)}details.tip[open] summary:after{content:"−"}
+details.tip ol{margin:0;padding:0 16px 14px 34px;font-size:14px;line-height:1.5;display:grid;gap:4px}
+.seals{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:16px}
+.seal{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mut)}
+.seal svg{width:16px;height:16px;color:var(--ok)}
+.sec-li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.sec-li:last-child{border-bottom:0}
+.sec-li .ic{width:38px;height:38px;border-radius:12px;background:#e6f4ec;color:var(--ok);display:grid;place-items:center;flex:none}
+.sec-li .ic svg{width:20px;height:20px}
+.sec-li b{display:block;font-size:15px}.sec-li span{font-size:13.5px;color:var(--mut);line-height:1.45}
 @media (max-width:420px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -323,7 +347,8 @@ function limpar(d){
   d=Object.assign(blank(),d&&typeof d==='object'?d:{});
   const e=Object.assign(blank().empresa,d.empresa&&typeof d.empresa==='object'?d.empresa:{});
   ['nome','resp','tel','doc','end','cidade','pix','email','slogan','termos'].forEach(k=>e[k]=sTxt(e[k]));
-  e.logo=RX.img.test(e.logo||'')?e.logo:'';e.validade=sN(e.validade)||15;d.empresa=e;
+  e.logo=RX.img.test(e.logo||'')?e.logo:'';e.validade=sN(e.validade)||15;
+  e.contatosEmg=(Array.isArray(e.contatosEmg)?e.contatosEmg:[]).filter(c=>c&&typeof c==='object').map(c=>({nome:sTxt(c.nome,60),tel:sTxt(c.tel,30)})).slice(0,30);d.empresa=e;
   const arr=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'):[];
   const itens=a=>arr(a).map(i=>({desc:sTxt(i.desc,500),qtd:sN(i.qtd)||1,un:sTxt(i.un,10)||'un',valor:sN(i.valor)}));
   const flag=(o,k)=>{if(o[k])o[k]=true;else delete o[k]};
@@ -443,6 +468,7 @@ function vInicio(){
    <div class="hint" style="color:#ddd">1. Confira os dados da empresa em <b>Mais → Minha empresa</b> (logo, PIX, CNPJ).<br>2. Toque no <b>+</b> para criar o primeiro orçamento.<br>3. Aprovou? Vira ordem de serviço. Concluiu e recebeu? Entra sozinho nas finanças da empresa.</div>
    <button class="btn y s" id="bn-ex" style="margin-top:12px">Ver com dados de exemplo</button></div>`:''}
   ${temExemplo()?`<div class="card hint" style="background:#fff8db;border-color:#f0dc8a">Você está vendo <b>dados de exemplo</b>. Para apagar: Mais → Dados de teste.</div>`:''}
+  <button class="emg-btn" id="bt-emg">${SV.siren}<span>Emergência e telefones úteis</span>›</button>
   <h2>Resumo de ${mesNome(m).toLowerCase()}</h2>
   <div class="stats">
     <div class="stat"><span>Empresa</span><b class="${emp.s>=0?'pos':'neg'}">${brl(emp.s)}</b></div>
@@ -457,6 +483,7 @@ function vInicio(){
   ${receber.length?`<h3>Serviços concluídos sem pagamento</h3><div class="card list">${receber.map(osItem).join('')}</div>`:''}`;
   $('#bn-ex')&&($('#bn-ex').onclick=()=>{carregarExemplo();render();toast('Exemplos carregados')});
   app.querySelectorAll('[data-l]').forEach(el=>el.onclick=()=>editLanc(D.lanc.find(l=>l.id===el.dataset.l)));
+  $('#bt-emg').onclick=vEmergencia;
   bindItems();
 }
 function mesNome(m){const[y,mm]=m.split('-');const t=new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)}
@@ -1048,6 +1075,55 @@ function editorArte(t,pre){
   });
 }
 
+// ---------- Emergência e segurança ----------
+const SV={
+ siren:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 0 1 10 0v6M5 21h14v-3H5zM12 3v1M4.2 6.2l.8.8M19.8 6.2l-.8.8M2 12h1M21 12h1"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+ cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a5 5 0 1 1 .9-9.9A6 6 0 0 1 19.4 11 4 4 0 0 1 17.5 19z"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+ bug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>'};
+const SELOS=[['lock','Conexão criptografada'],['shield','Dados só da sua conta'],['cloud','Backup na nuvem']];
+// Telefones nacionais de emergência (Brasil)
+const EMG=[['192','SAMU','Ferido, mal súbito, choque elétrico, queda',true],['193','Bombeiros','Incêndio, vazamento de gás, resgate'],['190','Polícia Militar','Roubo, ameaça, briga, perigo imediato'],
+ ['199','Defesa Civil','Desabamento, risco de queda, enchente'],['197','Polícia Civil','Boletim de ocorrência, investigação'],['191','Polícia Rodoviária Federal','Acidente em rodovia federal'],
+ ['180','Central da Mulher','Violência contra a mulher'],['100','Direitos Humanos','Violência contra criança, idoso ou pessoa com deficiência']];
+const DICAS=[
+ ['Cheiro de gás',['Não acenda luz, fósforo nem isqueiro, e não ligue nem desligue aparelhos elétricos.','Feche o registro do gás, se for seguro chegar até ele.','Abra portas e janelas e tire todos do local.','Ligue para os Bombeiros (193) de fora da casa.']],
+ ['Choque elétrico',['Não toque na pessoa enquanto ela estiver em contato com a corrente.','Desligue o disjuntor geral ou a chave de energia.','Se não der para desligar, afaste a pessoa com algo seco e que não conduz energia, como madeira ou plástico.','Ligue para o SAMU (192).']],
+ ['Princípio de incêndio',['Tire todos do local e não volte para buscar objetos.','Em fogo de origem elétrica, não use água: desligue o disjuntor geral.','Mantenha-se abaixado se houver fumaça.','Ligue para os Bombeiros (193).']],
+ ['Vazamento grande de água',['Feche o registro geral do imóvel.','Desligue a energia dos cômodos molhados no disjuntor.','Afaste móveis e aparelhos da água.','Se houver risco de queda de teto ou parede, saia e ligue para a Defesa Civil (199).']],
+ ['Queda ou acidente com ferido',['Não mova a pessoa se houver suspeita de lesão na coluna ou no pescoço.','Estanque sangramentos pressionando com um pano limpo.','Ligue para o SAMU (192) e siga as orientações do atendente.']]];
+function vEmergencia(){
+  const outros=(D.empresa.contatosEmg||[]);
+  sheet('Emergência',`<p class="hint" style="margin-top:-4px">Toque no número para ligar. As ligações para estes números são gratuitas.</p>
+   <div class="emg">${EMG.map(([n,t,d,big])=>`<a class="${big?'big':''}" href="tel:${n}" aria-label="Ligar para ${t}, ${n}"><b>${n}</b><div><span>${t}</span><br><small>${d}</small></div><i>${SV.phone}</i></a>`).join('')}</div>
+   <div class="sec-h"><h3>O que fazer</h3></div>
+   ${DICAS.map(([t,l])=>`<details class="tip"><summary>${t}</summary><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('')}
+   <div class="sec-h"><h3>Contatos da sua cidade</h3></div>
+   <p class="hint" style="margin-top:-4px">Cadastre os plantões que você mais usa: companhia de energia, água e esgoto, gás.</p>
+   <div class="card list" id="emg-outros">${outros.length?outros.map((c,i)=>`<div class="item" style="cursor:default"><div class="grow"><div class="t">${esc(c.nome)}</div><div class="s">${esc(c.tel)}</div></div><a class="btn y s" href="tel:${esc(onlyDigits(c.tel))}" style="text-decoration:none">Ligar</a><button class="x" data-rm="${i}" aria-label="Remover ${esc(c.nome)}">✕</button></div>`).join(''):'<div class="hint">Nenhum contato cadastrado.</div>'}</div>
+   <div class="g2"><div><label for="ce-n">Nome</label><input id="ce-n" placeholder="Ex.: Energia (plantão)"></div><div><label for="ce-t">Telefone</label><input id="ce-t" inputmode="tel" placeholder="0800 ..."></div></div>
+   <button class="btn l w" data-add style="margin-top:10px">+ Adicionar contato</button>`,(s,close)=>{
+    s.querySelector('[data-add]').onclick=()=>{const n=s.querySelector('#ce-n').value.trim(),t=s.querySelector('#ce-t').value.trim();if(!n||onlyDigits(t).length<3){toast('Informe o nome e o telefone');return}
+      (D.empresa.contatosEmg=D.empresa.contatosEmg||[]).push({nome:n.slice(0,60),tel:t.slice(0,30)});save();close();vEmergencia();toast('Contato salvo')};
+    s.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{D.empresa.contatosEmg.splice(+b.dataset.rm,1);save();close();vEmergencia()});
+  });
+}
+function vSeguranca(){
+  const L=[['lock','Conexão criptografada','Tudo o que sai do seu celular para a nuvem viaja protegido (HTTPS), como em aplicativos de banco.'],
+   ['shield','Cada conta só vê os próprios dados','O servidor confere quem está logado antes de entregar qualquer informação. Uma conta não consegue ler, alterar nem apagar dados ou fotos de outra.'],
+   ['eye','Fotos privadas','As fotos dos serviços ficam guardadas sem link público. Só você, logado, consegue abrir.'],
+   ['cloud','Backup automático na nuvem','Cada alteração é salva na nuvem. Se trocar ou perder o celular, é só entrar de novo.'],
+   ['out','Sair apaga os dados do celular','Ao sair da conta, os dados e fotos são removidos deste aparelho e continuam guardados na nuvem.'],
+   ['bug','Proteção contra arquivos maliciosos','Tudo que entra no app, inclusive arquivos de backup, é verificado antes de aparecer na tela.']];
+  sheet('Segurança e privacidade',`<div class="card" style="padding-top:4px;padding-bottom:4px">${L.map(([ic,t,d])=>`<div class="sec-li"><div class="ic">${SV[ic]}</div><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
+   <div class="sec-h"><h3>Privacidade (LGPD)</h3></div>
+   <div class="card hint" style="line-height:1.55">Os dados que você cadastra, inclusive os dos seus clientes, são usados só para o funcionamento do app: orçamentos, serviços, finanças e relatórios. Não são vendidos nem usados para outros fins.<br><br>Peça autorização ao cliente antes de usar fotos do serviço em redes sociais, e evite fotos que mostrem pessoas, documentos ou o número da casa.<br><br>Para corrigir ou excluir sua conta e todos os dados, fale com o suporte do app.</div>`);
+}
+
 // ---------- Catálogo de serviços ----------
 function pickCatalogo(onPick){
   sheet('Catálogo de serviços',`<input id="pk-b" placeholder="Buscar serviço…" style="margin-bottom:10px"><div class="card list" id="pk-l"></div>
@@ -1146,6 +1222,8 @@ function vMais(){
   app.innerHTML=`<h2>Mais</h2>
   <div class="card list">
    <div class="item" data-go="nv"><div class="grow"><div class="t">Conta e nuvem</div><div class="s">${Cloud.user?esc(contaNome(Cloud.user))+' · '+Cloud.label():Cloud.enabled()?'Entre para salvar seus dados na internet':'Em configuração'}</div></div>›</div>
+   <div class="item" data-go="emg"><div class="grow"><div class="t" style="color:#c2372b">Emergência</div><div class="s">Polícia, SAMU, Bombeiros, Defesa Civil e o que fazer</div></div>›</div>
+   <div class="item" data-go="seg"><div class="grow"><div class="t">Segurança e privacidade</div><div class="s">Como seus dados e os dos clientes são protegidos</div></div>›</div>
    <div class="item" data-go="rel"><div class="grow"><div class="t">Relatórios</div><div class="s">Faturamento, lucro, ticket médio, melhores clientes</div></div>›</div>
    <div class="item" data-go="emp"><div class="grow"><div class="t">Minha empresa</div><div class="s">Nome, logo, telefone, CNPJ, PIX, condições</div></div>›</div>
    <div class="item" data-go="cg"><div class="grow"><div class="t">Catálogo de serviços</div><div class="s">${D.catalogo.length} serviço(s) com preço padrão</div></div>›</div>
@@ -1155,7 +1233,7 @@ function vMais(){
    <div class="item" data-go="ex"><div class="grow"><div class="t">Dados de teste</div><div class="s">${temExemplo()?'Exemplos carregados · toque para apagar':'Carregar exemplos para conhecer o app'}</div></div>›</div>
   </div>
 `;
-  app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,cg:vCatalogo,nv:contaNuvem,rel:vRelatorios})[el.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,cg:vCatalogo,nv:contaNuvem,rel:vRelatorios,emg:vEmergencia,seg:vSeguranca})[el.dataset.go]());
 }
 
 function telaExemplo(){
@@ -1352,8 +1430,10 @@ function loginInicio(){
    ${Cloud.providers.apple?`<button class="lg-btn apple" data-m="apple">${IC.apple}Continuar com Apple</button>`:''}
    <button class="lg-btn" data-m="cel">${IC.cel}Entrar com celular e senha</button>
    <button class="lg-btn" data-m="mail">${IC.mail}Entrar com e-mail e senha</button>
-   <p class="hint" style="text-align:center;margin:14px 0 0">Seus dados e os dos seus clientes ficam salvos com segurança na nuvem.</p></div>`;
+   <div class="seals">${SELOS.map(([ic,t])=>`<span class="seal">${SV[ic]}${t}</span>`).join('')}</div>
+   <button class="lg-link" data-m="seg" style="margin-top:2px">Como protegemos seus dados</button></div>`;
   el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
+    if(m==='seg'){vSeguranca();return}
     if(m==='apple'){Cloud.sb.auth.signInWithOAuth({provider:'apple',options:{redirectTo:location.origin+location.pathname}}).then(({error})=>{if(error)toast(erroAuth(error))});return}
     loginForm(m,'entrar')});
 }
