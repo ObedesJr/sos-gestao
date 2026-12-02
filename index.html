@@ -7,15 +7,18 @@
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="SOS Gestão">
-<meta name="theme-color" content="#151515">
-<title>SOS Gestão</title>
+<meta name="apple-mobile-web-app-title" content="SOS Reparos">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f0f0f">
+<title>SOS Reparos</title>
 
 <style>
 /* Layout: app de celular com barra de abas embaixo; cores da marca SOS Reparos (amarelo + preto) */
 :root{
-  --ink:#151515; --ink2:#2a2a2a; --bg:#f4f2ec; --card:#fff; --line:#e3dfd4; --mut:#6d685c;
-  --yel:#FFC400; --yel2:#ffe58a; --ok:#1f8a4c; --bad:#c2372b; --info:#2c62b8;
+  --ink:#111111; --ink2:#2a2a2a; --bg:#f4f2ec; --card:#fff; --line:#e3dfd4; --mut:#6d685c;
+  --yel:#FF8A00; --yel2:#ffd2a1; --ok:#1f8a4c; --bad:#c2372b; --info:#2c62b8;
   --r:14px; --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
 }
 *{box-sizing:border-box;touch-action:manipulation}
@@ -24,7 +27,7 @@ html{-webkit-text-size-adjust:100%}
 html,body{margin:0;height:100%}
 body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;-webkit-tap-highlight-color:transparent}
 header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px}
-header .logo{width:34px;height:34px;border-radius:8px;background:var(--yel);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:13px;flex:none;overflow:hidden}
+header .logo{width:38px;height:38px;border-radius:50%;background:#000;box-shadow:0 0 0 2px var(--yel);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:13px;flex:none;overflow:hidden}
 header .logo img{width:100%;height:100%;object-fit:cover}
 header h1{font-size:17px;margin:0;line-height:1.1}
 header small{color:#bbb;font-size:12px}
@@ -52,7 +55,7 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);text-transform:uppercase;le
 .stat span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .pos{color:var(--ok)} .neg{color:var(--bad)}
 .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:#eee;color:#444;white-space:nowrap}
-.p-aberto,.p-agendada{background:#fff1c2;color:#7a5a00}
+.p-aberto,.p-agendada{background:#ffe7cc;color:#8a4300}
 .p-aprovado,.p-concluida{background:#d8f1e2;color:#146036}
 .p-recusado{background:#f9dcd8;color:#8c241b}
 .p-andamento{background:#dbe6fa;color:#1d468a}
@@ -111,13 +114,13 @@ textarea{min-height:70px;resize:vertical}
 /* documento PDF (fora da tela) */
 #pdfhost{position:fixed;left:-10000px;top:0}
 .doc{width:794px;min-height:1123px;padding:48px 52px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:13px}
-.doc .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #FFC400;padding-bottom:14px}
+.doc .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #FF8A00;padding-bottom:14px}
 .doc .brand{display:flex;gap:14px;align-items:center}
 .doc .brand img{width:76px;height:76px;object-fit:contain}
 .doc .brand .nm{font-size:22px;font-weight:900}
 .doc .brand .sb{color:#555;font-size:12px;line-height:1.5}
 .doc .ti{text-align:right}
-.doc .ti .k{background:#111;color:#FFC400;font-weight:900;font-size:16px;padding:6px 12px;display:inline-block;letter-spacing:.05em}
+.doc .ti .k{background:#111;color:#FF8A00;font-weight:900;font-size:16px;padding:6px 12px;display:inline-block;letter-spacing:.05em}
 .doc .ti .n{font-size:20px;font-weight:900;margin-top:6px}
 .doc .ti .d{color:#555;font-size:12px}
 .doc .box{border:1px solid #ccc;border-radius:6px;padding:10px 12px;margin-top:16px}
@@ -128,14 +131,14 @@ textarea{min-height:70px;resize:vertical}
 .doc .r{text-align:right;white-space:nowrap}
 .doc .tots{margin-left:auto;width:300px;margin-top:10px}
 .doc .tots div{display:flex;justify-content:space-between;padding:4px 8px}
-.doc .tots .big{background:#FFC400;font-weight:900;font-size:16px;padding:8px}
+.doc .tots .big{background:#FF8A00;font-weight:900;font-size:16px;padding:8px}
 .doc .sig{display:flex;gap:40px;margin-top:70px}
 .doc .sig div{flex:1;border-top:1px solid #333;text-align:center;padding-top:6px;font-size:12px}
 .doc .ft{margin-top:30px;text-align:center;color:#777;font-size:11px}
 .fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
 .fotos img{width:100%;max-width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;cursor:pointer;display:block}
 .ftit{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-top:4px}
-.p-pendente{background:#fff1c2;color:#7a5a00}.p-vencida{background:#f9dcd8;color:#8c241b}
+.p-pendente{background:#ffe7cc;color:#8a4300}.p-vencida{background:#f9dcd8;color:#8c241b}
 .prev{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:13px}
 .prev b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
 .doc .fg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
@@ -146,7 +149,7 @@ textarea{min-height:70px;resize:vertical}
 .doc .kpi .l{font-size:10px;text-transform:uppercase;color:#777;font-weight:700;letter-spacing:.04em}
 .doc .kpi b{font-size:17px;display:block;margin-top:4px}
 .doc .kpi small{font-size:10px;color:#777}
-.doc h4{margin:24px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid #FFC400;padding-bottom:5px}
+.doc h4{margin:24px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid #FF8A00;padding-bottom:5px}
 .doc .pos{color:#1f8a4c}.doc .neg{color:#c2372b}
 .doc .bar{height:6px;background:#eee;border-radius:3px;margin-top:3px}.doc .bar i{display:block;height:100%;background:#111;border-radius:3px}
 #login{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;display:flex;flex-direction:column;
@@ -309,6 +312,24 @@ details.tip ol{margin:0;padding:0 16px 14px 34px;font-size:14px;line-height:1.5;
 .aceite{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--ink);margin:10px 0 2px;text-transform:none;letter-spacing:0;font-weight:500}
 .aceite input{width:20px;height:20px;flex:none;margin-top:1px}
 .aceite button{background:none;border:0;padding:0;font:inherit;color:var(--info);text-decoration:underline;cursor:pointer}
+#login{background:radial-gradient(120% 70% at 50% 8%,#3b1e00 0,#140b02 45%,#0b0b0b 75%);color:#fff}
+#login .lg-logo{width:168px;height:168px;border-radius:50%;background:#000;box-shadow:0 0 0 3px var(--yel),0 18px 60px rgba(255,138,0,.28)}
+#login .lg-name{color:#fff}
+#login .lg-sub{color:#FFB25C;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.03em;font-size:14px}
+#login .lg-servs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;font:700 11.5px var(--font);text-transform:uppercase;letter-spacing:.06em;color:#cfc8ba}
+#login .lg-servs i{width:4px;height:4px;border-radius:50%;background:var(--yel);display:inline-block}
+#login .lg-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:#fff}
+#login .lg-btn.main{background:linear-gradient(180deg,#FFA12E,#FF7A00);border-color:#FF8A00;color:#111}
+#login .lg-btn.apple{background:#fff;color:#000;border-color:#fff}
+#login label,#login .hint{color:#bdb6a8}
+#login .lg-link{color:#e2dccf}
+#login .lg-back,#login .lg-title{color:#fff}
+#login input{background:#1a1a1a;border-color:#3a3a3a;color:#fff}
+#login input::placeholder{color:#7a7468}
+#login .lg-pass button{color:#bdb6a8}
+#login .seal{color:#bdb6a8}#login .seal svg{color:var(--yel)}
+#login .lg-msg{color:#ff8a7a}#login .lg-msg.ok{color:#5fd38d}
+#login .aceite{color:#e8e3d6}#login .aceite button{color:#FFB25C}
 @media (max-width:420px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -334,7 +355,7 @@ const KEY='sosgestao.v1';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>new Date().toISOString().slice(0,10);
 const blank=()=>({
-  empresa:{nome:'SOS Reparos Residenciais',resp:'Leonardo',tel:'(17) 99181-3679',doc:'',end:'',cidade:'',pix:'',email:'',logo:'',slogan:'Sua casa sempre em boas mãos!',validade:15,
+  empresa:{nome:'SOS Reparos',resp:'Leonardo',tel:'(17) 99181-3679',doc:'',end:'',cidade:'',pix:'',email:'',logo:'',slogan:'Solução rápida e com qualidade',validade:15,
     termos:'Pagamento: 50% na aprovação e 50% na conclusão. Materiais não inclusos, salvo indicação.'},
   clientes:[],orcs:[],os:[],lanc:[],catalogo:[],
   seq:{orc:{},os:{}},
@@ -375,6 +396,8 @@ function limpar(d){
 let D;
 try{D=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){D=blank()}
 D=limpar(D);
+const LOGO_PADRAO='logo-512.jpg';
+const logoSrc=()=>D.empresa.logo||LOGO_PADRAO;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Não consegui salvar no aparelho. Faça um backup.')}Cloud.touch()}
 
 const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -422,7 +445,7 @@ function renderNav(){
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;render();window.scrollTo(0,0)}});
 function header(){
   const e=D.empresa;$('#hname').textContent=e.nome||'Minha empresa';$('#hsub').textContent=(e.resp?e.resp+' · ':'')+Cloud.label();
-  $('#hlogo').innerHTML=e.logo?`<img src="${esc(e.logo)}" alt="">`:'SOS';
+  $('#hlogo').innerHTML=`<img src="${esc(logoSrc())}" alt="">`;
 }
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 function sheet(title,html,onMount){
@@ -474,7 +497,7 @@ function vInicio(){
   ${first?`<div class="banner"><div style="font-size:18px;font-weight:800;margin-bottom:6px">Bem-vindo, <b>${esc(D.empresa.resp||'')}</b></div>
    <div class="hint" style="color:#ddd">1. Confira os dados da empresa em <b>Mais → Minha empresa</b> (logo, PIX, CNPJ).<br>2. Toque no <b>+</b> para criar o primeiro orçamento.<br>3. Aprovou? Vira ordem de serviço. Concluiu e recebeu? Entra sozinho nas finanças da empresa.</div>
    <button class="btn y s" id="bn-ex" style="margin-top:12px">Ver com dados de exemplo</button></div>`:''}
-  ${temExemplo()?`<div class="card hint" style="background:#fff8db;border-color:#f0dc8a">Você está vendo <b>dados de exemplo</b>. Para apagar: Mais → Dados de teste.</div>`:''}
+  ${temExemplo()?`<div class="card hint" style="background:#fff1e0;border-color:#ffd2a1">Você está vendo <b>dados de exemplo</b>. Para apagar: Mais → Dados de teste.</div>`:''}
   <button class="emg-btn" id="bt-emg">${SV.siren}<span>Emergência e telefones úteis</span>›</button>
   <h2>Resumo de ${mesNome(m).toLowerCase()}</h2>
   <div class="stats">
@@ -712,15 +735,15 @@ async function montarPost(o){
   toast('Montando imagem…');
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   g.fillStyle='#151515';g.fillRect(0,0,W,H);
-  g.fillStyle='#FFC400';g.fillRect(0,0,W,110);
+  g.fillStyle='#FF8A00';g.fillRect(0,0,W,110);
   g.fillStyle='#151515';g.font='900 46px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';
   g.fillText((D.empresa.nome||'').toUpperCase().slice(0,34),W/2,58);
   const cover=(img,x,y,w,h)=>{const k=Math.max(w/img.width,h/img.height);const sw=w/k,sh=h/k;g.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,x,y,w,h)};
   const [ia,id]=await Promise.all([loadImg(a.data),loadImg(d.data)]);
   const slot=(img,y,label,bg,fg)=>{cover(img,0,y,W,540);g.fillStyle=bg;g.fillRect(30,y+28,label.length*34+48,70);g.fillStyle=fg;g.font='900 44px Arial, sans-serif';g.textAlign='left';g.fillText(label,54,y+64)};
-  slot(ia,120,'ANTES','#151515','#FFFFFF');slot(id,670,'DEPOIS','#FFC400','#151515');
+  slot(ia,120,'ANTES','#151515','#FFFFFF');slot(id,670,'DEPOIS','#FF8A00','#151515');
   g.textAlign='center';g.fillStyle='#FFFFFF';g.font='700 40px Arial, sans-serif';g.fillText(o.titulo?o.titulo.slice(0,40):'Serviço concluído',W/2,1252);
-  g.fillStyle='#FFC400';g.font='900 46px Arial, sans-serif';g.fillText('Orçamentos: '+(D.empresa.tel||''),W/2,1312);
+  g.fillStyle='#FF8A00';g.font='900 46px Arial, sans-serif';g.fillText('Orçamentos: '+(D.empresa.tel||''),W/2,1312);
   c.toBlob(b=>shareOrSave(b,cleanName('Antes e depois OS '+o.num)+'.jpg','image/jpeg'),'image/jpeg',.9);
 }
 
@@ -857,7 +880,7 @@ function perfilCliente(id){
     <div><span>Último serviço</span><b>${I.ult?fdate(I.ult):'—'}</b><small>${I.dias!=null?(I.dias===0?'hoje':'há '+I.dias+' dia(s)'):'nenhum ainda'}</small></div>
     <div><span>Cliente desde</span><b>${I.desde?fdate(I.desde):'—'}</b><small>${I.orcs.length} orçamento(s)</small></div>
    </div>
-   ${I.dias!=null&&I.dias>=90?`<div class="card hint" style="background:#fff8db;border-color:#f0dc8a">Faz ${I.dias} dias desde o último serviço. Que tal mandar uma mensagem oferecendo uma revisão?</div>`:''}
+   ${I.dias!=null&&I.dias>=90?`<div class="card hint" style="background:#fff1e0;border-color:#ffd2a1">Faz ${I.dias} dias desde o último serviço. Que tal mandar uma mensagem oferecendo uma revisão?</div>`:''}
    <label for="cp-obs">Anotações sobre o cliente</label><textarea id="cp-obs" placeholder="Ex.: portão emperra, tem cachorro, prefere atendimento de manhã">${esc(c.obs||'')}</textarea>
    <div class="sec-h"><h3>Histórico</h3></div>
    ${ev.length?`<div class="card"><div class="tl">${ev.map(e=>e.t==='orc'?`<div class="ev orc" data-orc="${esc(e.o.id)}"><div class="t">Orçamento ${esc(e.o.num)} · ${brl(total(e.o))}</div><div class="s">${fdate(e.d)} · ${stOrc[e.o.status]} · ${esc((e.o.itens[0]||{}).desc||'')}</div></div>`
@@ -942,7 +965,7 @@ const TPL=[
 function vRedes(){
   const e=D.empresa;const fs=todasFotos();
   app.innerHTML=`<div class="ig">
-   <div class="ig-head"><div class="ig-av"><div>${e.logo?`<img src="${esc(e.logo)}" alt="">`:'SOS'}</div></div>
+   <div class="ig-head"><div class="ig-av"><div><img src="${esc(logoSrc())}" alt=""></div></div>
     <div class="ig-stats"><div><b>${fs.length}</b><span>fotos</span></div><div><b>${D.os.filter(o=>o.status==='concluida').length}</b><span>serviços</span></div><div><b>${D.clientes.length}</b><span>clientes</span></div></div></div>
    <div class="ig-name">${esc(e.nome||'')}</div><div class="ig-bio">${esc(e.slogan||'')}${e.tel?`<br>📲 ${esc(e.tel)}`:''}</div>
    <div class="ig-btns"><button class="ig-btn pri" data-t="concluido">Criar post</button><button class="ig-btn" data-t="anuncio">Criar anúncio</button></div>
@@ -976,9 +999,9 @@ function pickFotos(max,titulo,onDone){
 // desenho
 const FMT={feed:[1080,1350],story:[1080,1920]};
 const TEMAS={
- sos:{nome:'SOS',bg:'#151515',acc:'#FFC400',ink:'#151515',txt:'#ffffff',ph:'#2a2a2a',mut:'#8a8a8a'},
- claro:{nome:'Claro',bg:'#ffffff',acc:'#FFC400',ink:'#151515',txt:'#151515',ph:'#eeeeee',mut:'#8a8a8a'},
- azul:{nome:'Azul',bg:'#0d2b4e',acc:'#FFC400',ink:'#0d2b4e',txt:'#ffffff',ph:'#1d3d63',mut:'#9fb3c8'},
+ sos:{nome:'SOS',bg:'#151515',acc:'#FF8A00',ink:'#151515',txt:'#ffffff',ph:'#2a2a2a',mut:'#8a8a8a'},
+ claro:{nome:'Claro',bg:'#ffffff',acc:'#FF8A00',ink:'#151515',txt:'#151515',ph:'#eeeeee',mut:'#8a8a8a'},
+ azul:{nome:'Azul',bg:'#0d2b4e',acc:'#FF8A00',ink:'#0d2b4e',txt:'#ffffff',ph:'#1d3d63',mut:'#9fb3c8'},
  verde:{nome:'Verde',bg:'#0f3d2e',acc:'#F2C94C',ink:'#0f3d2e',txt:'#ffffff',ph:'#1d5543',mut:'#a3c9b8'},
  vinho:{nome:'Vinho',bg:'#4a1020',acc:'#FFD166',ink:'#4a1020',txt:'#ffffff',ph:'#62202f',mut:'#d8a9b3'},
  insta:{nome:'Degradê',bg:'#7a2e9e',grad:['#833ab4','#fd1d1d','#fcb045'],acc:'#ffffff',ink:'#151515',txt:'#ffffff',ph:'rgba(255,255,255,.22)',mut:'#f3e6ff'}};
@@ -1001,6 +1024,8 @@ function moldura(A){const{g,W,H,top,bot}=A;const e=D.empresa;
 function semFoto(g,x,y,w,h){g.fillStyle=T.ph;g.fillRect(x,y,w,h);g.fillStyle=T.mut;g.font='700 34px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Escolha uma foto',x+w/2,y+h/2);g.textBaseline='alphabetic'}
 async function desenhar(t,st){T=TEMAS[st.tema]||TEMAS.sos;
   const A=cv(st.fmt),{g,W}=A;const{y0,y1}=moldura(A);const h=y1-y0;
+  const lg=await loadImg(logoSrc()).catch(()=>null);
+  if(lg){const r=46,cx=24+r,cy=A.top+55;g.save();g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.closePath();g.fillStyle='#000';g.fill();g.clip();g.drawImage(lg,cx-r,cy-r,r*2,r*2);g.restore()}
   const imgs=await Promise.all((st.fotos||[]).map(async f=>{const s=await fotoSrc(f);return s?loadImg(s).catch(()=>null):null}));
   if(t==='antesdepois'){const hh=(h-10)/2;[[imgs[0],'ANTES','#151515','#ffffff'],[imgs[1],'DEPOIS',T.acc,T.ink]].forEach(([im,l,bg,fg],i)=>{const y=y0+i*(hh+10);im?coverImg(g,im,0,y,W,hh):semFoto(g,0,y,W,hh);chip(g,l,30,y+28,bg,fg,42)});
     if(st.titulo){const gy=y1-120;const gr=g.createLinearGradient(0,gy-60,0,y1);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.85)');g.fillStyle=gr;g.fillRect(0,gy-60,W,y1-gy+60);g.fillStyle='#ffffff';g.font='800 44px Arial, sans-serif';wrap(g,st.titulo,W/2,y1-40,W-80,50,1)}}
@@ -1320,8 +1345,8 @@ function editEmpresa(){
   const e=D.empresa;const ano=new Date().getFullYear();
   const f=(id,lab,v,ph='',im='')=>`<label for="${id}">${lab}</label><input id="${id}" value="${esc(v)}" placeholder="${ph}" ${im?`inputmode="${im}"`:''}>`;
   sheet('Minha empresa',`
-   <label>Logo</label><div class="row"><div class="logo" style="width:64px;height:64px;border-radius:12px;background:var(--yel);display:grid;place-items:center;overflow:hidden;font-weight:900" id="e-prev">${e.logo?`<img src="${esc(e.logo)}" style="width:100%;height:100%;object-fit:cover" alt="">`:'SOS'}</div>
-   <label class="btn l s" style="margin:0;text-transform:none;letter-spacing:0" for="e-logo">Escolher imagem</label><input type="file" id="e-logo" accept="image/*" hidden>${e.logo?'<button class="btn l s" id="e-rmlogo">Remover</button>':''}</div>
+   <label>Logo</label><div class="row"><div class="logo" style="width:64px;height:64px;border-radius:12px;background:var(--yel);display:grid;place-items:center;overflow:hidden;font-weight:900" id="e-prev"><img src="${esc(logoSrc())}" style="width:100%;height:100%;object-fit:cover" alt=""></div>
+   <label class="btn l s" style="margin:0;text-transform:none;letter-spacing:0" for="e-logo">Escolher imagem</label><input type="file" id="e-logo" accept="image/*" hidden>${e.logo?'<button class="btn l s" id="e-rmlogo">Usar logo padrão</button>':''}</div>
    ${f('e-nome','Nome da empresa',e.nome)}${f('e-slogan','Frase',e.slogan)}${f('e-resp','Responsável',e.resp)}
    <div class="g2"><div>${f('e-tel','Telefone / WhatsApp',e.tel,'','tel')}</div><div>${f('e-doc','CNPJ / CPF',e.doc)}</div></div>
    ${f('e-email','E-mail',e.email,'','email')}${f('e-end','Endereço',e.end)}${f('e-cidade','Cidade / UF',e.cidade,'Ex.: São José do Rio Preto - SP')}
@@ -1332,7 +1357,7 @@ function editEmpresa(){
     let logo=e.logo;
     s.querySelector('#e-logo').onchange=ev=>{const file=ev.target.files[0];if(!file)return;const img=new Image();const r=new FileReader();
       r.onload=()=>{img.onload=()=>{const c=document.createElement('canvas');const k=Math.min(1,320/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);logo=c.toDataURL('image/jpeg',.88);s.querySelector('#e-prev').innerHTML=`<img src="${esc(logo)}" style="width:100%;height:100%;object-fit:cover" alt="">`};img.src=r.result};r.readAsDataURL(file)};
-    const rm=s.querySelector('#e-rmlogo');rm&&(rm.onclick=()=>{logo='';s.querySelector('#e-prev').textContent='SOS'});
+    const rm=s.querySelector('#e-rmlogo');rm&&(rm.onclick=()=>{logo='';s.querySelector('#e-prev').innerHTML=`<img src="${LOGO_PADRAO}" style="width:100%;height:100%;object-fit:cover" alt="">`});
     s.querySelector('[data-c]').onclick=close;
     s.querySelector('[data-s]').onclick=()=>{const q=k=>s.querySelector(k).value.trim();
       Object.assign(e,{logo,nome:q('#e-nome'),slogan:q('#e-slogan'),resp:q('#e-resp'),tel:q('#e-tel'),doc:q('#e-doc'),email:q('#e-email'),end:q('#e-end'),cidade:q('#e-cidade'),pix:q('#e-pix'),validade:+q('#e-val')||15,termos:s.querySelector('#e-termos').value});
@@ -1495,12 +1520,14 @@ const IC={
  back:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
 function showLogin(){const el=$('#login');el.hidden=false;loginInicio()}
 function hideLogin(){$('#login').hidden=true}
-function loginMarca(){const e=D.empresa;return `<div class="lg-brand"><div class="lg-logo">${e.logo?`<img src="${esc(e.logo)}" alt="">`:'SOS'}</div><h1 class="lg-name">${esc(e.nome||'SOS Gestão')}</h1><p class="lg-sub">Orçamentos, serviços e finanças</p></div>`}
+function loginMarca(){const e=D.empresa;return `<div class="lg-brand"><div class="lg-logo"><img src="${esc(logoSrc())}" alt="${esc(e.nome||'SOS Reparos')}"></div>
+  ${e.logo?`<h1 class="lg-name">${esc(e.nome)}</h1>`:''}<p class="lg-sub">${esc(e.slogan||'Solução rápida e com qualidade')}</p>
+  <div class="lg-servs">${['Manutenção','Pintura','Elétrica','Hidráulica','Alvenaria'].join('<i></i>')}</div></div>`}
 function loginInicio(){
   const el=$('#login');
   el.innerHTML=`<div class="lg-wrap">${loginMarca()}
    ${Cloud.providers.apple?`<button class="lg-btn apple" data-m="apple">${IC.apple}Continuar com Apple</button>`:''}
-   <button class="lg-btn" data-m="cel">${IC.cel}Entrar com celular e senha</button>
+   <button class="lg-btn main" data-m="cel">${IC.cel}Entrar com celular e senha</button>
    <button class="lg-btn" data-m="mail">${IC.mail}Entrar com e-mail e senha</button>
    <div class="seals">${SELOS.map(([ic,t])=>`<span class="seal">${SV[ic]}${t}</span>`).join('')}</div>
    <div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap"><button class="lg-link" data-m="seg" style="margin-top:2px">Como protegemos seus dados</button><button class="lg-link" data-m="pol" style="margin-top:2px">Política de Privacidade</button></div></div>`;
@@ -1623,7 +1650,7 @@ function docHTML(kind,o,fotos){
   const e=D.empresa,c=cli(o.clienteId);const isOrc=kind==='orc';
   const venc=isOrc?(()=>{const d=new Date(o.data+'T12:00');d.setDate(d.getDate()+(+o.validade||15));return d.toISOString().slice(0,10)})():'';
   return `<div class="doc">
-   <div class="hd"><div class="brand">${e.logo?`<img src="${esc(e.logo)}">`:''}<div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.slogan||'')}<br>${esc(e.tel)}${e.email?' · '+esc(e.email):''}${e.doc?'<br>CNPJ/CPF: '+esc(e.doc):''}${e.end||e.cidade?'<br>'+esc([e.end,e.cidade].filter(Boolean).join(' · ')):''}</div></div></div>
+   <div class="hd"><div class="brand"><img src="${esc(logoSrc())}"><div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.slogan||'')}<br>${esc(e.tel)}${e.email?' · '+esc(e.email):''}${e.doc?'<br>CNPJ/CPF: '+esc(e.doc):''}${e.end||e.cidade?'<br>'+esc([e.end,e.cidade].filter(Boolean).join(' · ')):''}</div></div></div>
    <div class="ti"><div class="k">${isOrc?'ORÇAMENTO':'ORDEM DE SERVIÇO'}</div><div class="n">Nº ${esc(o.num)}</div><div class="d">Data: ${fdate(o.data)}${!isOrc&&o.hora?' às '+o.hora:''}${isOrc?'<br>Válido até: '+fdate(venc):''}</div></div></div>
    <div class="box"><div class="l">Cliente</div><b style="font-size:15px">${esc(c.nome)}</b><br>${[c.tel,c.doc?'CPF/CNPJ: '+c.doc:'',(!isOrc&&o.end)||c.end].filter(Boolean).map(esc).join(' · ')}</div>
    ${!isOrc&&o.titulo?`<div class="box"><div class="l">Serviço</div>${esc(o.titulo)}</div>`:''}
@@ -1689,7 +1716,7 @@ function relatorioHTML(mes){
   const pesE=sum(pes.filter(l=>l.tipo==='receita'),l=>l.valor),pesS=sum(pes.filter(l=>l.tipo==='despesa'),l=>l.valor);
   const cls=v=>v>=0?'pos':'neg';
   return `<div class="doc">
-   <div class="hd"><div class="brand">${e.logo?`<img src="${esc(e.logo)}">`:''}<div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.resp||'')}${e.doc?' · CNPJ/CPF: '+esc(e.doc):''}<br>${esc(e.tel)}</div></div></div>
+   <div class="hd"><div class="brand"><img src="${esc(logoSrc())}"><div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.resp||'')}${e.doc?' · CNPJ/CPF: '+esc(e.doc):''}<br>${esc(e.tel)}</div></div></div>
    <div class="ti"><div class="k">RELATÓRIO MENSAL</div><div class="n">${mesNome(mes)}</div><div class="d">Emitido em ${fdate(today())}</div></div></div>
    <h4>Empresa</h4>
    <div class="kpis">
