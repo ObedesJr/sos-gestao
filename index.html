@@ -1274,14 +1274,40 @@ function vMais(){
    <div class="item" data-go="cat"><div class="grow"><div class="t">Categorias</div><div class="s">Receitas e despesas</div></div>›</div>
    <div class="item" data-go="bk"><div class="grow"><div class="t">Backup</div><div class="s">Salvar cópia ou restaurar os dados</div></div>›</div>
    <div class="item" data-go="ex"><div class="grow"><div class="t">Dados de teste</div><div class="s">${temExemplo()?'Exemplos carregados · toque para apagar':'Carregar exemplos para conhecer o app'}</div></div>›</div>
+   <div class="item" data-go="zero"><div class="grow"><div class="t" style="color:var(--bad)">Começar do zero</div><div class="s">Apagar clientes, orçamentos, serviços, finanças e fotos</div></div>›</div>
   </div>
   ${Cloud.user?`<button class="btn l w" id="bt-sair" style="margin-top:6px;color:var(--bad);border-color:var(--bad)">${SV.out}Sair da conta</button>
    <p class="hint" style="text-align:center;margin:8px 0 0">Conectado como ${esc(contaNome(Cloud.user))}</p><div id="sair-msg"></div>`:''}
 `;
   const bs=$('#bt-sair');bs&&(bs.onclick=()=>sairDaConta($('#sair-msg')));
-  app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,cg:vCatalogo,nv:contaNuvem,rel:vRelatorios,emg:vEmergencia,seg:vSeguranca,pol:vPolitica})[el.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,zero:comecarDoZero,cg:vCatalogo,nv:contaNuvem,rel:vRelatorios,emg:vEmergencia,seg:vSeguranca,pol:vPolitica})[el.dataset.go]());
 }
 
+function comecarDoZero(){
+  const n={c:D.clientes.length,o:D.orcs.length,s:D.os.length,l:D.lanc.length,k:D.catalogo.length,f:D.os.reduce((a,o)=>a+(o.fotos||[]).length,0)};
+  sheet('Começar do zero',`<div class="confirm" style="margin-top:0"><b>Atenção:</b> isto apaga para sempre, neste celular e na nuvem:<br>
+     ${n.c} cliente(s), ${n.o} orçamento(s), ${n.s} ordem(ns) de serviço, ${n.l} lançamento(s), ${n.k} serviço(s) do catálogo e ${n.f} foto(s). A numeração volta para 001.</div>
+   <label class="aceite" style="margin-top:14px"><input type="checkbox" id="z-emp" checked><span>Manter os dados da empresa (nome, logo, telefone, PIX, condições) e as categorias</span></label>
+   <button class="btn l w" data-bk style="margin-top:12px">Baixar um backup antes</button>
+   <label for="z-conf" style="margin-top:16px">Para confirmar, digite APAGAR</label><input id="z-conf" autocomplete="off" autocapitalize="characters" placeholder="APAGAR">
+   <button class="btn red w" data-go style="margin-top:12px" disabled>Apagar tudo e começar do zero</button>
+   <div id="z-msg" class="hint" style="margin-top:8px"></div>`,(s,close)=>{
+    const conf=s.querySelector('#z-conf'),go=s.querySelector('[data-go]');
+    conf.oninput=()=>{go.disabled=conf.value.trim().toUpperCase()!=='APAGAR';go.style.opacity=go.disabled?.5:1};go.style.opacity=.5;
+    s.querySelector('[data-bk]').onclick=()=>backup();
+    go.onclick=async()=>{if(go.disabled)return;go.disabled=true;s.querySelector('#z-msg').textContent='Apagando…';
+      try{
+        const ids=D.os.flatMap(o=>(o.fotos||[]).map(f=>f.id));
+        if(Cloud.user&&ids.length){const {error}=await Cloud.sb.storage.from('sos-fotos').remove(ids.map(id=>`${Cloud.user.id}/${id}.jpg`));if(error)console.warn(error)}
+        await FDB.clear().catch(()=>{});
+        const manter=s.querySelector('#z-emp').checked,novo=blank();
+        if(manter){novo.empresa=D.empresa;novo.cats=D.cats;novo.redesTema=D.redesTema}
+        D=novo;Cloud.setMeta({fotosUp:[]});save();
+        if(Cloud.user){await Cloud.push();if(Cloud.meta().dirty){s.querySelector('#z-msg').textContent='Apagado neste celular. A nuvem será atualizada assim que houver internet.'}}
+        close();tab='inicio';render();toast('Pronto! O app está zerado.');
+      }catch(e){console.error(e);s.querySelector('#z-msg').textContent='Não consegui apagar tudo. Verifique a internet e tente de novo.';go.disabled=false}};
+  });
+}
 function telaExemplo(){
   sheet('Dados de teste',`<p class="hint">Cria clientes, orçamentos, ordens de serviço e lançamentos de exemplo (marcados com "exemplo" e numeração EX) para você ver o app funcionando. Seus dados reais não são alterados e a numeração dos seus orçamentos continua a mesma.</p>
    <button class="btn y w" data-load>${temExemplo()?'Recarregar exemplos':'Carregar exemplos'}</button>
