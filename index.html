@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://xnymlqqiheuwjtscxtpv.supabase.co wss://xnymlqqiheuwjtscxtpv.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="SOS Gestão">
@@ -310,9 +312,37 @@ const blank=()=>({
     despesa:['Material','Ferramentas','Combustível','Alimentação','Aluguel','Contas da casa','Mercado','Cartão','Impostos/MEI','Marketing','Retirada','Outros']
   }
 });
+// Saneamento: todo dado que entra (aparelho, backup ou nuvem) passa por aqui antes de ir para a tela
+const RX={data:/^\d{4}-\d{2}-\d{2}$/,hora:/^\d{2}:\d{2}$/,img:/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/};
+const sKey=v=>String(v??'').replace(/[^\w-]/g,'').slice(0,64);
+const sTxt=(v,n=4000)=>String(v??'').slice(0,n);
+const sN=v=>{const n=+v;return Number.isFinite(n)?n:0};
+const sData=v=>RX.data.test(String(v))?v:new Date().toISOString().slice(0,10);
+const sEnum=(v,ops,def)=>ops.includes(v)?v:def;
+function limpar(d){
+  d=Object.assign(blank(),d&&typeof d==='object'?d:{});
+  const e=Object.assign(blank().empresa,d.empresa&&typeof d.empresa==='object'?d.empresa:{});
+  ['nome','resp','tel','doc','end','cidade','pix','email','slogan','termos'].forEach(k=>e[k]=sTxt(e[k]));
+  e.logo=RX.img.test(e.logo||'')?e.logo:'';e.validade=sN(e.validade)||15;d.empresa=e;
+  const arr=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'):[];
+  const itens=a=>arr(a).map(i=>({desc:sTxt(i.desc,500),qtd:sN(i.qtd)||1,un:sTxt(i.un,10)||'un',valor:sN(i.valor)}));
+  const flag=(o,k)=>{if(o[k])o[k]=true;else delete o[k]};
+  d.clientes=arr(d.clientes).map(c=>{const x={...c,id:sKey(c.id),nome:sTxt(c.nome,200),tel:sTxt(c.tel,40),end:sTxt(c.end,300),doc:sTxt(c.doc,40),obs:sTxt(c.obs)};flag(x,'ex');return x});
+  d.orcs=arr(d.orcs).map(o=>{const x={...o,id:sKey(o.id),num:sKey(o.num).slice(0,20),clienteId:sKey(o.clienteId),data:sData(o.data),validade:sN(o.validade)||15,itens:itens(o.itens),desconto:sN(o.desconto),obs:sTxt(o.obs),status:sEnum(o.status,['aberto','aprovado','recusado'],'aberto')};flag(x,'ex');return x});
+  d.os=arr(d.os).map(o=>{const x={...o,id:sKey(o.id),num:sKey(o.num).slice(0,20),orcId:o.orcId?sKey(o.orcId):null,clienteId:sKey(o.clienteId),data:sData(o.data),hora:RX.hora.test(o.hora||'')?o.hora:'',titulo:sTxt(o.titulo,300),itens:itens(o.itens),desconto:sN(o.desconto),
+    status:sEnum(o.status,['agendada','andamento','concluida'],'agendada'),pago:!!o.pago,forma:sTxt(o.forma,30),obs:sTxt(o.obs),end:sTxt(o.end,300),fotos:arr(o.fotos).map(f=>({id:sKey(f.id),tipo:sEnum(f.tipo,['antes','depois'],'depois')})).filter(f=>f.id)};flag(x,'ex');return x});
+  d.lanc=arr(d.lanc).map(l=>{const x={...l,id:sKey(l.id),tipo:sEnum(l.tipo,['receita','despesa'],'despesa'),conta:sEnum(l.conta,['empresa','pessoal'],'empresa'),desc:sTxt(l.desc,300),cat:sTxt(l.cat,60)||'Outros',valor:sN(l.valor),data:sData(l.data)};
+    if(x.osId)x.osId=sKey(x.osId);if(x.grp)x.grp=sKey(x.grp);if(x.forma)x.forma=sTxt(x.forma,30);if(l.pago===false)x.pago=false;else delete x.pago;flag(x,'transf');flag(x,'ex');return x});
+  d.catalogo=arr(d.catalogo).map(c=>{const x={...c,id:sKey(c.id),desc:sTxt(c.desc,300),un:sTxt(c.un,10)||'un',valor:sN(c.valor)};flag(x,'ex');return x});
+  const cs=d.cats&&typeof d.cats==='object'?d.cats:{};const lst=(a,def)=>Array.isArray(a)&&a.length?a.map(x=>sTxt(x,60)).filter(Boolean):def;
+  d.cats={receita:lst(cs.receita,blank().cats.receita),despesa:lst(cs.despesa,blank().cats.despesa)};
+  const sq=o=>{const r={};if(o&&typeof o==='object')for(const k in o)if(/^\d{4}$/.test(k))r[k]=Math.max(0,Math.floor(sN(o[k])));return r};
+  d.seq={orc:sq(d.seq&&d.seq.orc),os:sq(d.seq&&d.seq.os)};
+  d.redesTema=sEnum(d.redesTema,['sos','claro','azul','verde','vinho','insta'],'sos');
+  return d}
 let D;
 try{D=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){D=blank()}
-D=Object.assign(blank(),D);
+D=limpar(D);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Não consegui salvar no aparelho. Faça um backup.')}Cloud.touch()}
 
 const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -330,7 +360,7 @@ const FDB={p:null,
   open(){return this.p||(this.p=new Promise((res,rej)=>{const r=indexedDB.open('sosgestao-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
   async run(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('f',mode);const rq=fn(t.objectStore('f'));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error)})},
   put(o){return this.run('readwrite',s=>s.put(o))},get(id){return this.run('readonly',s=>s.get(id))},
-  del(id){return this.run('readwrite',s=>s.delete(id))},all(){return this.run('readonly',s=>s.getAll())}};
+  del(id){return this.run('readwrite',s=>s.delete(id))},clear(){return this.run('readwrite',s=>s.clear())},all(){return this.run('readonly',s=>s.getAll())}};
 function imgToJpeg(file,max=1280,q=.72){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const img=new Image();img.onerror=rej;img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};img.src=r.result};r.readAsDataURL(file)})}
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 const subtotal=itens=>(itens||[]).reduce((a,i)=>a+(+i.qtd||0)*(+i.valor||0),0);
@@ -360,7 +390,7 @@ function renderNav(){
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;render();window.scrollTo(0,0)}});
 function header(){
   const e=D.empresa;$('#hname').textContent=e.nome||'Minha empresa';$('#hsub').textContent=(e.resp?e.resp+' · ':'')+Cloud.label();
-  $('#hlogo').innerHTML=e.logo?`<img src="${e.logo}" alt="">`:'SOS';
+  $('#hlogo').innerHTML=e.logo?`<img src="${esc(e.logo)}" alt="">`:'SOS';
 }
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 function sheet(title,html,onMount){
@@ -399,7 +429,7 @@ function monthSums(mes,conta){
   let r=0,d=0;D.lanc.filter(l=>isPago(l)&&l.data.slice(0,7)===mes&&(conta==='todas'?!l.transf:l.conta===conta)).forEach(l=>l.tipo==='receita'?r+=+l.valor:d+=+l.valor);return{r,d,s:r-d};
 }
 function lancItem(l){const p=isPago(l);const venc=!p&&l.data<today();
- return `<div class="item" data-l="${l.id}"><div class="grow"><div class="t">${esc(l.desc||l.cat)}</div><div class="s">${p?fdate(l.data):(venc?'Venceu ':'Vence ')+fdate(l.data)} · ${esc(l.cat)} · <span class="pill p-${l.conta}">${l.conta==='empresa'?'Empresa':'Pessoal'}</span></div></div><div><div class="v ${l.tipo==='receita'?'pos':'neg'}">${l.tipo==='receita'?'+':'−'} ${brl(l.valor)}</div>${p?'':`<div style="text-align:right"><span class="pill p-${venc?'vencida':'pendente'}">${l.tipo==='receita'?(venc?'Atrasado':'A receber'):(venc?'Vencida':'A pagar')}</span></div>`}</div></div>`}
+ return `<div class="item" data-l="${esc(l.id)}"><div class="grow"><div class="t">${esc(l.desc||l.cat)}</div><div class="s">${p?fdate(l.data):(venc?'Venceu ':'Vence ')+fdate(l.data)} · ${esc(l.cat)} · <span class="pill p-${esc(l.conta)}">${l.conta==='empresa'?'Empresa':'Pessoal'}</span></div></div><div><div class="v ${l.tipo==='receita'?'pos':'neg'}">${l.tipo==='receita'?'+':'−'} ${brl(l.valor)}</div>${p?'':`<div style="text-align:right"><span class="pill p-${venc?'vencida':'pendente'}">${l.tipo==='receita'?(venc?'Atrasado':'A receber'):(venc?'Vencida':'A pagar')}</span></div>`}</div></div>`}
 function vInicio(){
   const m=today().slice(0,7);const emp=monthSums(m,'empresa'),pes=monthSums(m,'pessoal');
   const prox=D.os.filter(o=>o.status!=='concluida').sort((a,b)=>(a.data+(a.hora||'')).localeCompare(b.data+(b.hora||''))).slice(0,6);
@@ -432,9 +462,9 @@ function vInicio(){
 function mesNome(m){const[y,mm]=m.split('-');const t=new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)}
 
 // ---------- Orçamentos ----------
-function orcItem(o){return `<div class="item" data-orc="${o.id}"><div class="grow"><div class="t">${esc(cli(o.clienteId).nome)}</div><div class="s">Nº ${o.num} · ${fdate(o.data)} · ${esc((o.itens[0]||{}).desc||'')}</div></div><div><div class="v">${brl(total(o))}</div><div style="text-align:right"><span class="pill p-${o.status}">${({aberto:'Aguardando',aprovado:'Aprovado',recusado:'Recusado'})[o.status]}</span></div></div></div>`}
+function orcItem(o){return `<div class="item" data-orc="${esc(o.id)}"><div class="grow"><div class="t">${esc(cli(o.clienteId).nome)}</div><div class="s">Nº ${esc(o.num)} · ${fdate(o.data)} · ${esc((o.itens[0]||{}).desc||'')}</div></div><div><div class="v">${brl(total(o))}</div><div style="text-align:right"><span class="pill p-${esc(o.status)}">${({aberto:'Aguardando',aprovado:'Aprovado',recusado:'Recusado'})[o.status]}</span></div></div></div>`}
 function osItem(o){const st={agendada:'Agendada',andamento:'Em andamento',concluida:o.pago?'Concluída · paga':'Concluída · a receber'}[o.status];
- return `<div class="item" data-os="${o.id}"><div class="grow"><div class="t">${esc(cli(o.clienteId).nome)}</div><div class="s">${fdate(o.data)}${o.hora?' '+o.hora:''} · OS ${o.num} · ${esc(o.titulo||'')}</div></div><div><div class="v">${brl(total(o))}</div><div style="text-align:right"><span class="pill p-${o.status}">${st}</span></div></div></div>`}
+ return `<div class="item" data-os="${esc(o.id)}"><div class="grow"><div class="t">${esc(cli(o.clienteId).nome)}</div><div class="s">${fdate(o.data)}${o.hora?' '+o.hora:''} · OS ${esc(o.num)} · ${esc(o.titulo||'')}</div></div><div><div class="v">${brl(total(o))}</div><div style="text-align:right"><span class="pill p-${esc(o.status)}">${st}</span></div></div></div>`}
 function bindItems(){
   app.querySelectorAll('[data-orc]').forEach(el=>el.onclick=()=>viewOrc(el.dataset.orc));
   app.querySelectorAll('[data-os]').forEach(el=>el.onclick=()=>viewOS(el.dataset.os));
@@ -449,7 +479,7 @@ function vOrcs(){
 }
 function clienteFields(selId){
   return `<label for="f-cli">Cliente</label>
-  <div class="row"><select id="f-cli" class="grow"><option value="">Selecione…</option>${D.clientes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<option value="${c.id}" ${c.id===selId?'selected':''}>${esc(c.nome)}</option>`).join('')}<option value="__novo">+ Cadastrar novo cliente</option></select></div>
+  <div class="row"><select id="f-cli" class="grow"><option value="">Selecione…</option>${D.clientes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<option value="${esc(c.id)}" ${c.id===selId?'selected':''}>${esc(c.nome)}</option>`).join('')}<option value="__novo">+ Cadastrar novo cliente</option></select></div>
   <div id="novocli" hidden class="card" style="margin-top:8px">
    <label for="nc-nome">Nome</label><input id="nc-nome">
    <label for="nc-tel">WhatsApp</label><input id="nc-tel" inputmode="tel" placeholder="(17) 99999-9999">
@@ -506,7 +536,7 @@ function editOrc(o,preCli){
 function viewOrc(id){
   const o=D.orcs.find(x=>x.id===id);if(!o)return;const c=cli(o.clienteId);
   sheet('Orçamento '+o.num,`
-   <div class="card"><div class="row between"><div class="grow"><div style="font-weight:800;font-size:17px">${esc(c.nome)}</div><div class="hint">${esc(c.tel||'')} ${c.end?'· '+esc(c.end):''}</div></div><span class="pill p-${o.status}">${({aberto:'Aguardando',aprovado:'Aprovado',recusado:'Recusado'})[o.status]}</span></div>
+   <div class="card"><div class="row between"><div class="grow"><div style="font-weight:800;font-size:17px">${esc(c.nome)}</div><div class="hint">${esc(c.tel||'')} ${c.end?'· '+esc(c.end):''}</div></div><span class="pill p-${esc(o.status)}">${({aberto:'Aguardando',aprovado:'Aprovado',recusado:'Recusado'})[o.status]}</span></div>
    <div class="list" style="margin-top:8px">${o.itens.map(i=>`<div class="item" style="cursor:default"><div class="grow"><div class="t" style="white-space:normal">${esc(i.desc)}</div><div class="s">${i.qtd} ${esc(i.un)} × ${brl(i.valor)}</div></div><div class="v">${brl(i.qtd*i.valor)}</div></div>`).join('')}</div>
    ${o.desconto?`<div class="row between hint"><span>Desconto</span><span>- ${brl(o.desconto)}</span></div>`:''}
    <div class="tot"><span>Total</span><span>${brl(total(o))}</span></div></div>
@@ -535,7 +565,7 @@ function viewOrc(id){
   });
 }
 function resumoTxt(tipo,o){
-  const e=D.empresa;let t=`*${e.nome}*\n${tipo} Nº ${o.num}\nCliente: ${cli(o.clienteId).nome}\n\n`;
+  const e=D.empresa;let t=`*${e.nome}*\n${tipo} Nº ${esc(o.num)}\nCliente: ${cli(o.clienteId).nome}\n\n`;
   o.itens.forEach(i=>t+=`• ${i.desc} — ${i.qtd>1?i.qtd+' × ':''}${brl(i.valor)}\n`);
   if(o.desconto)t+=`Desconto: -${brl(o.desconto)}\n`;
   t+=`\n*Total: ${brl(total(o))}*\n`;
@@ -584,7 +614,7 @@ function editOS(o){
 }
 function syncReceitaOS(o){
   const l=D.lanc.find(x=>x.osId===o.id);
-  if(o.pago){const v=total(o);const dados={tipo:'receita',conta:'empresa',desc:`OS ${o.num} · ${cli(o.clienteId).nome}`,cat:'Serviço',valor:v,forma:o.forma};
+  if(o.pago){const v=total(o);const dados={tipo:'receita',conta:'empresa',desc:`OS ${esc(o.num)} · ${cli(o.clienteId).nome}`,cat:'Serviço',valor:v,forma:o.forma};
     if(l)Object.assign(l,dados);else D.lanc.push(Object.assign({id:uid(),osId:o.id,data:today()},dados));}
   else if(l){D.lanc=D.lanc.filter(x=>x!==l)}
 }
@@ -594,7 +624,7 @@ function viewOS(id){
    <div class="card"><div style="font-weight:800;font-size:17px">${esc(c.nome)}</div><div class="hint">${fdate(o.data)} ${o.hora||''} · ${esc(o.end||c.end||'')}</div>
    <div style="margin-top:8px;font-weight:600">${esc(o.titulo)}</div>
    <div class="tot"><span>Total</span><span>${brl(total(o))}</span></div>
-   <div class="row"><span class="pill p-${o.status}">${({agendada:'Agendada',andamento:'Em andamento',concluida:'Concluída'})[o.status]}</span><span class="pill">${o.pago?'Recebido · '+esc(o.forma):'A receber'}</span></div></div>
+   <div class="row"><span class="pill p-${esc(o.status)}">${({agendada:'Agendada',andamento:'Em andamento',concluida:'Concluída'})[o.status]}</span><span class="pill">${o.pago?'Recebido · '+esc(o.forma):'A receber'}</span></div></div>
    <button class="btn wa w" data-wapdf><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Enviar OS no WhatsApp</button>
    <button class="btn l w" data-pdf style="margin-top:8px">Salvar PDF da OS</button>
    <h3>Fotos do serviço</h3>
@@ -637,7 +667,7 @@ async function fotoThumbs(o,tipo,box,refresh){
 function verFoto(o,f,src,refresh){
   sheet('Foto '+(f.tipo==='antes'?'de antes':'de depois'),`<img src="${src}" alt="" style="width:100%;border-radius:12px;display:block">
    <div class="actions"><button class="btn l" data-sh>Compartilhar</button><button class="btn l" data-del style="color:var(--bad);border-color:var(--bad)">Excluir foto</button></div>`,(s,close)=>{
-    s.querySelector('[data-sh]').onclick=async()=>{const b=await (await fetch(src)).blob();shareOrSave(b,cleanName(`Foto ${f.tipo} OS ${o.num}`)+'.jpg','image/jpeg')};
+    s.querySelector('[data-sh]').onclick=async()=>{const b=await (await fetch(src)).blob();shareOrSave(b,cleanName(`Foto ${esc(f.tipo)} OS ${esc(o.num)}`)+'.jpg','image/jpeg')};
     s.querySelector('[data-del]').onclick=()=>askConfirm(s.firstElementChild,'Excluir esta foto?',async()=>{o.fotos=o.fotos.filter(x=>x!==f);save();await FDB.del(f.id).catch(()=>{});Cloud.apagarFoto(f.id);close();refresh();toast('Foto excluída')});
   });
 }
@@ -683,7 +713,7 @@ function diaLabel(ds){const t=today();if(ds===t)return 'Hoje';if(ds===addDays(t,
   const d=new Date(ds+'T12:00');return d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')}
 function lancLinha(l){const p=isPago(l),venc=!p&&l.data<today(),tr=l.transf&&finConta==='todas';
   const cor=tr?'#6b6b6b':catCor(l.cat);const sinal=tr?'↔':l.tipo==='receita'?'+':'−';
-  return `<div class="lx" data-l="${l.id}"><div class="ic" style="background:${cor}">${tr?'↔':esc((l.cat||'?')[0].toUpperCase())}</div>
+  return `<div class="lx" data-l="${esc(l.id)}"><div class="ic" style="background:${cor}">${tr?'↔':esc((l.cat||'?')[0].toUpperCase())}</div>
    <div class="md"><div class="t">${esc(tr?'Retirada para pessoal':(l.desc||l.cat))}</div><div class="s">${esc(l.cat)}${finConta==='todas'&&!tr?' · '+(l.conta==='empresa'?'Empresa':'Pessoal'):''}</div></div>
    <div class="rt"><b class="${tr?'':l.tipo==='receita'?'pos':'neg'}">${sinal} ${brl(l.valor)}</b>${p?'':`<span class="pill p-${venc?'vencida':'pendente'}">${l.tipo==='receita'?(venc?'Atrasado':'A receber'):(venc?'Vencida':'A pagar')}</span>`}</div></div>`}
 function vFin(){
@@ -796,8 +826,8 @@ function perfilCliente(id){
    ${I.dias!=null&&I.dias>=90?`<div class="card hint" style="background:#fff8db;border-color:#f0dc8a">Faz ${I.dias} dias desde o último serviço. Que tal mandar uma mensagem oferecendo uma revisão?</div>`:''}
    <label for="cp-obs">Anotações sobre o cliente</label><textarea id="cp-obs" placeholder="Ex.: portão emperra, tem cachorro, prefere atendimento de manhã">${esc(c.obs||'')}</textarea>
    <div class="sec-h"><h3>Histórico</h3></div>
-   ${ev.length?`<div class="card"><div class="tl">${ev.map(e=>e.t==='orc'?`<div class="ev orc" data-orc="${e.o.id}"><div class="t">Orçamento ${e.o.num} · ${brl(total(e.o))}</div><div class="s">${fdate(e.d)} · ${stOrc[e.o.status]} · ${esc((e.o.itens[0]||{}).desc||'')}</div></div>`
-      :`<div class="ev" data-os="${e.o.id}"><div class="t">OS ${e.o.num} · ${brl(total(e.o))}</div><div class="s">${fdate(e.d)} · ${stOs[e.o.status]}${e.o.status==='concluida'?(e.o.pago?' · pago':' · a receber'):''} · ${esc(e.o.titulo||'')}</div></div>`).join('')}</div></div>`:'<div class="card hint">Nenhum orçamento ou serviço ainda.</div>'}
+   ${ev.length?`<div class="card"><div class="tl">${ev.map(e=>e.t==='orc'?`<div class="ev orc" data-orc="${esc(e.o.id)}"><div class="t">Orçamento ${esc(e.o.num)} · ${brl(total(e.o))}</div><div class="s">${fdate(e.d)} · ${stOrc[e.o.status]} · ${esc((e.o.itens[0]||{}).desc||'')}</div></div>`
+      :`<div class="ev" data-os="${esc(e.o.id)}"><div class="t">OS ${esc(e.o.num)} · ${brl(total(e.o))}</div><div class="s">${fdate(e.d)} · ${stOs[e.o.status]}${e.o.status==='concluida'?(e.o.pago?' · pago':' · a receber'):''} · ${esc(e.o.titulo||'')}</div></div>`).join('')}</div></div>`:'<div class="card hint">Nenhum orçamento ou serviço ainda.</div>'}
    <div id="cp-fotos"></div>`,(s,close)=>{
     s.querySelector('[data-wa]').onclick=()=>{location.href=waLink(c.tel,`Olá ${c.nome.replace(/\s*\(.*?\)/,'').split(' ')[0]}, aqui é ${D.empresa.resp||''} da ${D.empresa.nome}. `)};
     s.querySelector('[data-orc]').onclick=()=>{close();editOrc(null,c.id)};
@@ -878,7 +908,7 @@ const TPL=[
 function vRedes(){
   const e=D.empresa;const fs=todasFotos();
   app.innerHTML=`<div class="ig">
-   <div class="ig-head"><div class="ig-av"><div>${e.logo?`<img src="${e.logo}" alt="">`:'SOS'}</div></div>
+   <div class="ig-head"><div class="ig-av"><div>${e.logo?`<img src="${esc(e.logo)}" alt="">`:'SOS'}</div></div>
     <div class="ig-stats"><div><b>${fs.length}</b><span>fotos</span></div><div><b>${D.os.filter(o=>o.status==='concluida').length}</b><span>serviços</span></div><div><b>${D.clientes.length}</b><span>clientes</span></div></div></div>
    <div class="ig-name">${esc(e.nome||'')}</div><div class="ig-bio">${esc(e.slogan||'')}${e.tel?`<br>📲 ${esc(e.tel)}`:''}</div>
    <div class="ig-btns"><button class="ig-btn pri" data-t="concluido">Criar post</button><button class="ig-btn" data-t="anuncio">Criar anúncio</button></div>
@@ -991,7 +1021,7 @@ function editorArte(t,pre){
    concluido:`<button class="btn l w" data-pf="0">Trocar foto</button><label for="a-tit">Nome do serviço</label><input id="a-tit" value="${esc(st.titulo)}">`,
    galeria:`<button class="btn l w" data-pg>Escolher fotos (até 4)</button><label for="a-tit">Título</label><input id="a-tit" value="${esc(st.titulo)}">`,
    servicos:`<label class="ck" style="text-transform:none;letter-spacing:0;font-weight:700;color:var(--ink);margin:0"><input type="checkbox" id="a-prec">Mostrar preços</label>
-     <label>Serviços na imagem (até 8)</label><div id="a-itens">${D.catalogo.length?D.catalogo.map(c=>`<label class="ck" style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);margin:0"><input type="checkbox" value="${c.id}" ${(st.itens||[]).includes(c)?'checked':''}>${esc(c.desc)}</label>`).join(''):'<p class="hint">Seu catálogo está vazio. Cadastre serviços em Mais → Catálogo de serviços.</p>'}</div>`,
+     <label>Serviços na imagem (até 8)</label><div id="a-itens">${D.catalogo.length?D.catalogo.map(c=>`<label class="ck" style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);margin:0"><input type="checkbox" value="${esc(c.id)}" ${(st.itens||[]).includes(c)?'checked':''}>${esc(c.desc)}</label>`).join(''):'<p class="hint">Seu catálogo está vazio. Cadastre serviços em Mais → Catálogo de serviços.</p>'}</div>`,
    anuncio:`<label for="a-tit">Chamada</label><input id="a-tit" value="${esc(st.titulo)}"><label for="a-sub">Texto</label><textarea id="a-sub">${esc(st.sub)}</textarea><button class="btn l w" data-pf="0" style="margin-top:8px">Foto de fundo (opcional)</button>`,
    depoimento:`<label for="a-txt">O que o cliente disse</label><textarea id="a-txt">${esc(st.texto)}</textarea><label for="a-nome">Nome do cliente</label><input id="a-nome" value="${esc(st.nome)}" placeholder="Ex.: Maria, Jd. América">`}[t];
   sheet(nome,`<div class="ig-seg" id="a-fmt"><button data-f="feed" class="on">FEED</button><button data-f="story">STORY</button></div>
@@ -1023,7 +1053,7 @@ function pickCatalogo(onPick){
   sheet('Catálogo de serviços',`<input id="pk-b" placeholder="Buscar serviço…" style="margin-bottom:10px"><div class="card list" id="pk-l"></div>
    <button class="btn l w" id="pk-new" style="margin-top:8px">+ Cadastrar serviço no catálogo</button>`,(s,close)=>{
     const draw=()=>{const b=s.querySelector('#pk-b').value.toLowerCase();const l=D.catalogo.filter(c=>c.desc.toLowerCase().includes(b)).sort((a,b)=>a.desc.localeCompare(b.desc));
-      s.querySelector('#pk-l').innerHTML=l.length?l.map(c=>`<div class="item" data-k="${c.id}"><div class="grow"><div class="t" style="white-space:normal">${esc(c.desc)}</div><div class="s">por ${esc(c.un||'un')}</div></div><div class="v">${brl(c.valor)}</div></div>`).join(''):`<div class="empty">${D.catalogo.length?'Nenhum serviço encontrado.':'Seu catálogo está vazio.<br>Cadastre os serviços que você mais faz, com o preço de sempre.'}</div>`;
+      s.querySelector('#pk-l').innerHTML=l.length?l.map(c=>`<div class="item" data-k="${esc(c.id)}"><div class="grow"><div class="t" style="white-space:normal">${esc(c.desc)}</div><div class="s">por ${esc(c.un||'un')}</div></div><div class="v">${brl(c.valor)}</div></div>`).join(''):`<div class="empty">${D.catalogo.length?'Nenhum serviço encontrado.':'Seu catálogo está vazio.<br>Cadastre os serviços que você mais faz, com o preço de sempre.'}</div>`;
       s.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{onPick(D.catalogo.find(c=>c.id===el.dataset.k));close()})};
     s.querySelector('#pk-b').oninput=draw;s.querySelector('#pk-new').onclick=()=>editCatItem(null,draw);draw();
   });
@@ -1034,7 +1064,7 @@ function vCatalogo(){
    <div class="actions" style="margin:0 0 10px"><button class="btn y" id="cg-new">+ Novo serviço</button><button class="btn l" id="cg-imp">Importar dos orçamentos</button></div>
    <div class="card list" id="cg-l"></div>`,(s)=>{
     const draw=()=>{const b=s.querySelector('#cg-b').value.toLowerCase();const l=D.catalogo.filter(c=>c.desc.toLowerCase().includes(b)).sort((a,b)=>a.desc.localeCompare(b.desc));
-      s.querySelector('#cg-l').innerHTML=l.length?l.map(c=>`<div class="item" data-k="${c.id}"><div class="grow"><div class="t" style="white-space:normal">${esc(c.desc)}</div><div class="s">por ${esc(c.un||'un')}</div></div><div class="v">${brl(c.valor)}</div></div>`).join(''):'<div class="empty">Nenhum serviço no catálogo.</div>';
+      s.querySelector('#cg-l').innerHTML=l.length?l.map(c=>`<div class="item" data-k="${esc(c.id)}"><div class="grow"><div class="t" style="white-space:normal">${esc(c.desc)}</div><div class="s">por ${esc(c.un||'un')}</div></div><div class="v">${brl(c.valor)}</div></div>`).join(''):'<div class="empty">Nenhum serviço no catálogo.</div>';
       s.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>editCatItem(D.catalogo.find(c=>c.id===el.dataset.k),draw))};
     s.querySelector('#cg-b').oninput=draw;s.querySelector('#cg-new').onclick=()=>editCatItem(null,draw);
     s.querySelector('#cg-imp').onclick=()=>{const have=new Set(D.catalogo.map(c=>c.desc.trim().toLowerCase()));const novos={};
@@ -1078,7 +1108,7 @@ function carregarExemplo(){
   const o6=orc(C[2],-15,[I('Montagem de gabinete de cozinha',180),I('Regulagem de portas',60)],'aprovado');
   os(o6,-9,'10:00','concluida',false);
   const o7=orc(C[3],-3,[I('Montagem de rack e painel',160)],'aprovado');os(o7,3,'09:30','agendada',false);
-  [s1].forEach(x=>D.lanc.push({id:uid(),osId:x.id,tipo:'receita',conta:'empresa',desc:`OS ${x.num} · ${cli(x.clienteId).nome}`,cat:'Serviço',valor:total(x),data:x.data,forma:'PIX',ex:true}));
+  [s1].forEach(x=>D.lanc.push({id:uid(),osId:x.id,tipo:'receita',conta:'empresa',desc:`OS ${esc(x.num)} · ${cli(x.clienteId).nome}`,cat:'Serviço',valor:total(x),data:x.data,forma:'PIX',ex:true}));
   const L=(d,tipo,conta,desc,cat,valor,extra={})=>D.lanc.push(Object.assign({id:uid(),tipo,conta,desc,cat,valor,data:dia(d),ex:true},extra));
   L(-25,'receita','empresa','Serviço avulso - troca de fechadura','Serviço',120);
   L(-14,'receita','empresa','Montagem de cama box','Serviço',150);
@@ -1140,7 +1170,7 @@ function editEmpresa(){
   const e=D.empresa;const ano=new Date().getFullYear();
   const f=(id,lab,v,ph='',im='')=>`<label for="${id}">${lab}</label><input id="${id}" value="${esc(v)}" placeholder="${ph}" ${im?`inputmode="${im}"`:''}>`;
   sheet('Minha empresa',`
-   <label>Logo</label><div class="row"><div class="logo" style="width:64px;height:64px;border-radius:12px;background:var(--yel);display:grid;place-items:center;overflow:hidden;font-weight:900" id="e-prev">${e.logo?`<img src="${e.logo}" style="width:100%;height:100%;object-fit:cover" alt="">`:'SOS'}</div>
+   <label>Logo</label><div class="row"><div class="logo" style="width:64px;height:64px;border-radius:12px;background:var(--yel);display:grid;place-items:center;overflow:hidden;font-weight:900" id="e-prev">${e.logo?`<img src="${esc(e.logo)}" style="width:100%;height:100%;object-fit:cover" alt="">`:'SOS'}</div>
    <label class="btn l s" style="margin:0;text-transform:none;letter-spacing:0" for="e-logo">Escolher imagem</label><input type="file" id="e-logo" accept="image/*" hidden>${e.logo?'<button class="btn l s" id="e-rmlogo">Remover</button>':''}</div>
    ${f('e-nome','Nome da empresa',e.nome)}${f('e-slogan','Frase',e.slogan)}${f('e-resp','Responsável',e.resp)}
    <div class="g2"><div>${f('e-tel','Telefone / WhatsApp',e.tel,'','tel')}</div><div>${f('e-doc','CNPJ / CPF',e.doc)}</div></div>
@@ -1151,7 +1181,7 @@ function editEmpresa(){
    <div class="actions"><button class="btn l" data-c>Cancelar</button><button class="btn y" data-s>Salvar</button></div>`,(s,close)=>{
     let logo=e.logo;
     s.querySelector('#e-logo').onchange=ev=>{const file=ev.target.files[0];if(!file)return;const img=new Image();const r=new FileReader();
-      r.onload=()=>{img.onload=()=>{const c=document.createElement('canvas');const k=Math.min(1,320/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);logo=c.toDataURL('image/jpeg',.88);s.querySelector('#e-prev').innerHTML=`<img src="${logo}" style="width:100%;height:100%;object-fit:cover" alt="">`};img.src=r.result};r.readAsDataURL(file)};
+      r.onload=()=>{img.onload=()=>{const c=document.createElement('canvas');const k=Math.min(1,320/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);logo=c.toDataURL('image/jpeg',.88);s.querySelector('#e-prev').innerHTML=`<img src="${esc(logo)}" style="width:100%;height:100%;object-fit:cover" alt="">`};img.src=r.result};r.readAsDataURL(file)};
     const rm=s.querySelector('#e-rmlogo');rm&&(rm.onclick=()=>{logo='';s.querySelector('#e-prev').textContent='SOS'});
     s.querySelector('[data-c]').onclick=close;
     s.querySelector('[data-s]').onclick=()=>{const q=k=>s.querySelector(k).value.trim();
@@ -1166,7 +1196,7 @@ function vClientes(){
     const draw=()=>{const b=s.querySelector('#c-busca').value.toLowerCase();let l=D.clientes.filter(c=>c.nome.toLowerCase().includes(b)||(c.tel||'').includes(b)).map(c=>({c,I:infoCliente(c.id)}));
       if(ord==='valor')l.sort((a,b)=>b.I.pago-a.I.pago);else if(ord==='sumidos')l=l.filter(x=>x.I.dias!=null&&x.I.dias>=90).sort((a,b)=>b.I.dias-a.I.dias);else if(ord==='devendo')l=l.filter(x=>x.I.aberto>0).sort((a,b)=>b.I.aberto-a.I.aberto);else l.sort((a,b)=>a.c.nome.localeCompare(b.c.nome));
       s.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('on',x.dataset.o===ord));
-      s.querySelector('#c-list').innerHTML=l.length?l.map(({c,I})=>`<div class="item cl-it" data-c="${c.id}"><div class="av">${esc(iniciais(c.nome))}</div><div class="grow"><div class="t">${esc(c.nome)}</div><div class="s">${I.feitos.length} serviço(s)${I.ult?' · último em '+fdate(I.ult):''}</div></div><div><div class="v">${brl(I.pago)}</div>${I.aberto?`<div style="text-align:right"><span class="pill p-vencida">deve ${brl(I.aberto)}</span></div>`:''}</div></div>`).join(''):`<div class="empty">${ord==='sumidos'?'Nenhum cliente sem serviço há mais de 90 dias.':ord==='devendo'?'Ninguém devendo. 👍':'Nenhum cliente encontrado.'}</div>`;
+      s.querySelector('#c-list').innerHTML=l.length?l.map(({c,I})=>`<div class="item cl-it" data-c="${esc(c.id)}"><div class="av">${esc(iniciais(c.nome))}</div><div class="grow"><div class="t">${esc(c.nome)}</div><div class="s">${I.feitos.length} serviço(s)${I.ult?' · último em '+fdate(I.ult):''}</div></div><div><div class="v">${brl(I.pago)}</div>${I.aberto?`<div style="text-align:right"><span class="pill p-vencida">deve ${brl(I.aberto)}</span></div>`:''}</div></div>`).join(''):`<div class="empty">${ord==='sumidos'?'Nenhum cliente sem serviço há mais de 90 dias.':ord==='devendo'?'Ninguém devendo. 👍':'Nenhum cliente encontrado.'}</div>`;
       s.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>perfilCliente(el.dataset.c))};
     s.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{ord=x.dataset.o;draw()});
     s.querySelector('#c-busca').oninput=draw;s.querySelector('#c-new').onclick=()=>editCliente(null,draw);draw();
@@ -1215,7 +1245,7 @@ function backup(){
     s.querySelector('[data-b]').onclick=async()=>{const ids=new Set(D.os.flatMap(o=>(o.fotos||[]).map(f=>f.id)));const fotos=(await FDB.all().catch(()=>[])||[]).filter(f=>ids.has(f.id));
       shareOrSave(new Blob([JSON.stringify(Object.assign({},D,{_fotos:fotos}))],{type:'application/json'}),`backup-sos-${today()}.json`,'application/json')};
     s.querySelector('#bk-file').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.empresa||!Array.isArray(d.lanc))throw 0;
-      const box=s.querySelector('#bk-msg');box.innerHTML='';askConfirm(box,`Substituir os dados atuais por este backup (${d.clientes.length} clientes, ${d.orcs.length} orçamentos, ${d.lanc.length} lançamentos)?`,async()=>{const fotos=d._fotos||[];delete d._fotos;for(const f of fotos)await FDB.put(f).catch(()=>{});D=Object.assign(blank(),d);save();close();render();toast('Backup restaurado')});
+      const box=s.querySelector('#bk-msg');box.innerHTML='';askConfirm(box,`Substituir os dados atuais por este backup (${d.clientes.length} clientes, ${d.orcs.length} orçamentos, ${d.lanc.length} lançamentos)?`,async()=>{const fotos=d._fotos||[];delete d._fotos;for(const f of fotos){if(f&&RX.img.test(f.data||'')&&sKey(f.id))await FDB.put({id:sKey(f.id),data:f.data}).catch(()=>{})}D=limpar(d);save();close();render();toast('Backup restaurado')});
       box.querySelector('[data-y]').textContent='Sim, restaurar';}catch(e){toast('Arquivo inválido. Escolha um backup do SOS Gestão.')}};r.readAsText(f)};
   });
 }
@@ -1274,7 +1304,7 @@ const Cloud={sb:null,user:null,state:'off',timer:null,busy:false,providers:{},re
     const {data,error}=await this.sb.storage.from('sos-fotos').download(`${this.user.id}/${id}.jpg`);
     if(error||!data)return null;
     const durl=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(data)});
-    await FDB.put({id,data:durl}).catch(()=>{});return {id,data:durl};
+    if(!RX.img.test(durl))return null;await FDB.put({id,data:durl}).catch(()=>{});return {id,data:durl};
   },
   apagarFoto(id){if(this.user)this.sb.storage.from('sos-fotos').remove([`${this.user.id}/${id}.jpg`]).catch(()=>{})},
   async pull(){
@@ -1283,6 +1313,7 @@ const Cloud={sb:null,user:null,state:'off',timer:null,busy:false,providers:{},re
     try{
       const {data,error}=await this.sb.from('sos_app_data').select('data,updated_at').eq('user_id',this.user.id).maybeSingle();
       if(error)throw error;
+      if(this.meta().userId&&this.meta().userId!==this.user.id){await limparAparelho();render()}
       const m=this.meta();const sameUser=m.userId===this.user.id;
       if(!data){ // primeira vez nesta conta: envia o que está no aparelho
         this.setMeta({fotosUp:[],userId:this.user.id});this.state='ok';await this.push();
@@ -1296,7 +1327,7 @@ const Cloud={sb:null,user:null,state:'off',timer:null,busy:false,providers:{},re
   },
   aplicar(row){
     document.querySelectorAll('.sheet').forEach(x=>x.remove());
-    D=Object.assign(blank(),row.data);try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
+    D=limpar(row.data);try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
     this.setMeta({dirty:false,lastSync:row.updated_at,userId:this.user.id,fotosUp:D.os.flatMap(o=>(o.fotos||[]).map(f=>f.id))});
     this.state='ok';render();
   }
@@ -1314,7 +1345,7 @@ const IC={
  back:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
 function showLogin(){const el=$('#login');el.hidden=false;loginInicio()}
 function hideLogin(){$('#login').hidden=true}
-function loginMarca(){const e=D.empresa;return `<div class="lg-brand"><div class="lg-logo">${e.logo?`<img src="${e.logo}" alt="">`:'SOS'}</div><h1 class="lg-name">${esc(e.nome||'SOS Gestão')}</h1><p class="lg-sub">Orçamentos, serviços e finanças</p></div>`}
+function loginMarca(){const e=D.empresa;return `<div class="lg-brand"><div class="lg-logo">${e.logo?`<img src="${esc(e.logo)}" alt="">`:'SOS'}</div><h1 class="lg-name">${esc(e.nome||'SOS Gestão')}</h1><p class="lg-sub">Orçamentos, serviços e finanças</p></div>`}
 function loginInicio(){
   const el=$('#login');
   el.innerHTML=`<div class="lg-wrap">${loginMarca()}
@@ -1333,7 +1364,7 @@ function loginForm(tipo,modo){
    <form id="lg-f" novalidate style="display:flex;flex-direction:column;gap:2px">
     ${cel?`<label for="lg-id">Celular com DDD</label><input id="lg-id" inputmode="tel" autocomplete="tel-national" placeholder="(17) 99999-9999">`
          :`<label for="lg-id">E-mail</label><input id="lg-id" type="email" inputmode="email" autocomplete="email" placeholder="seuemail@exemplo.com">`}
-    <label for="lg-pw">Senha</label><div class="lg-pass"><input id="lg-pw" type="password" autocomplete="${novo?'new-password':'current-password'}" placeholder="${novo?'Pelo menos 6 caracteres':''}"><button type="button" data-eye>Mostrar</button></div>
+    <label for="lg-pw">Senha</label><div class="lg-pass"><input id="lg-pw" type="password" autocomplete="${novo?'new-password':'current-password'}" placeholder="${novo?'Pelo menos 8 caracteres':''}"><button type="button" data-eye>Mostrar</button></div>
     <div class="lg-msg" id="lg-msg" role="status" style="margin-top:8px"></div>
     <button class="lg-btn main" type="submit">${novo?'Criar conta':'Entrar'}</button>
    </form>
@@ -1349,7 +1380,7 @@ function loginForm(tipo,modo){
   el.querySelector('#lg-f').onsubmit=async ev=>{ev.preventDefault();
     const email=cel?telEmail(id.value):id.value.trim();
     if(!email||(!cel&&!/^\S+@\S+\.\S+$/.test(email))){msg(cel?'Digite o celular com DDD, por exemplo (17) 99999-9999.':'Digite um e-mail válido.');id.focus();return}
-    if(pw.value.length<6){msg('A senha precisa ter pelo menos 6 caracteres.');pw.focus();return}
+    if(pw.value.length<(novo?8:6)){msg(novo?'Crie uma senha com pelo menos 8 caracteres.':'A senha precisa ter pelo menos 6 caracteres.');pw.focus();return}
     const btn=el.querySelector('[type=submit]');btn.disabled=true;msg(novo?'Criando conta…':'Entrando…',true);
     try{
       if(novo){const {data,error}=await Cloud.sb.auth.signUp({email,password:pw.value,options:{emailRedirectTo:location.origin+location.pathname,data:cel?{celular:onlyDigits(id.value)}:{}}});
@@ -1362,6 +1393,7 @@ function loginForm(tipo,modo){
   };
   setTimeout(()=>id.focus(),50);
 }
+async function limparAparelho(){D=blank();try{localStorage.removeItem(KEY);localStorage.removeItem(SKEY)}catch(e){}await FDB.clear().catch(()=>{})}
 function temDadosReais(){return D.clientes.some(x=>!x.ex)||D.orcs.some(x=>!x.ex)||D.os.some(x=>!x.ex)||D.lanc.some(x=>!x.ex)}
 function conflitoNuvem(row){
   sheet('Qual versão manter?',`<p class="hint">Este celular tem dados que ainda não foram para a nuvem, e a nuvem também tem dados salvos em <b>${new Date(row.updated_at).toLocaleString('pt-BR')}</b> (${(row.data.clientes||[]).length} clientes, ${(row.data.orcs||[]).length} orçamentos, ${(row.data.lanc||[]).length} lançamentos).</p>
@@ -1392,7 +1424,9 @@ function contaNuvem(){
       <button class="btn y w" data-sync>Sincronizar agora</button>
       <button class="btn l w" data-out style="margin-top:8px">Sair da conta</button><div id="nv-msg"></div>`,(s,close)=>{
       s.querySelector('[data-sync]').onclick=async()=>{if(Cloud.state==='conflict'){close();Cloud.state='ok';Cloud.pull();return}toast('Sincronizando…');Cloud.meta().dirty?await Cloud.push():await Cloud.pull();toast(Cloud.label())};
-      s.querySelector('[data-out]').onclick=()=>{const box=s.querySelector('#nv-msg');askConfirm(box,'Sair da conta? Para usar o app de novo, será preciso entrar com seu celular ou e-mail.',async()=>{await Cloud.sb.auth.signOut().catch(()=>{});Cloud.user=null;Cloud.setMeta({skipLogin:false});Cloud.status('off');close();render();showLogin()});box.querySelector('[data-y]').textContent='Sim, sair'};
+      s.querySelector('[data-out]').onclick=()=>{const box=s.querySelector('#nv-msg');askConfirm(box,'Sair da conta? Os dados saem deste celular, mas continuam guardados na nuvem para quando você entrar de novo.',async()=>{
+        if(Cloud.meta().dirty){await Cloud.push();if(Cloud.meta().dirty){box.innerHTML='<div class="confirm">Há alterações que ainda não foram para a nuvem. Conecte-se à internet e tente sair de novo.</div>';return}}
+        await Cloud.sb.auth.signOut().catch(()=>{});Cloud.user=null;await limparAparelho();Cloud.status('off');close();render();showLogin()});box.querySelector('[data-y]').textContent='Sim, sair'};
     });
     return;
   }
@@ -1428,8 +1462,8 @@ function docHTML(kind,o,fotos){
   const e=D.empresa,c=cli(o.clienteId);const isOrc=kind==='orc';
   const venc=isOrc?(()=>{const d=new Date(o.data+'T12:00');d.setDate(d.getDate()+(+o.validade||15));return d.toISOString().slice(0,10)})():'';
   return `<div class="doc">
-   <div class="hd"><div class="brand">${e.logo?`<img src="${e.logo}">`:''}<div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.slogan||'')}<br>${esc(e.tel)}${e.email?' · '+esc(e.email):''}${e.doc?'<br>CNPJ/CPF: '+esc(e.doc):''}${e.end||e.cidade?'<br>'+esc([e.end,e.cidade].filter(Boolean).join(' · ')):''}</div></div></div>
-   <div class="ti"><div class="k">${isOrc?'ORÇAMENTO':'ORDEM DE SERVIÇO'}</div><div class="n">Nº ${o.num}</div><div class="d">Data: ${fdate(o.data)}${!isOrc&&o.hora?' às '+o.hora:''}${isOrc?'<br>Válido até: '+fdate(venc):''}</div></div></div>
+   <div class="hd"><div class="brand">${e.logo?`<img src="${esc(e.logo)}">`:''}<div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.slogan||'')}<br>${esc(e.tel)}${e.email?' · '+esc(e.email):''}${e.doc?'<br>CNPJ/CPF: '+esc(e.doc):''}${e.end||e.cidade?'<br>'+esc([e.end,e.cidade].filter(Boolean).join(' · ')):''}</div></div></div>
+   <div class="ti"><div class="k">${isOrc?'ORÇAMENTO':'ORDEM DE SERVIÇO'}</div><div class="n">Nº ${esc(o.num)}</div><div class="d">Data: ${fdate(o.data)}${!isOrc&&o.hora?' às '+o.hora:''}${isOrc?'<br>Válido até: '+fdate(venc):''}</div></div></div>
    <div class="box"><div class="l">Cliente</div><b style="font-size:15px">${esc(c.nome)}</b><br>${[c.tel,c.doc?'CPF/CNPJ: '+c.doc:'',(!isOrc&&o.end)||c.end].filter(Boolean).map(esc).join(' · ')}</div>
    ${!isOrc&&o.titulo?`<div class="box"><div class="l">Serviço</div>${esc(o.titulo)}</div>`:''}
    <table><thead><tr><th style="width:52%">Descrição</th><th class="r">Qtd</th><th class="r">Valor unit.</th><th class="r">Total</th></tr></thead>
@@ -1437,7 +1471,7 @@ function docHTML(kind,o,fotos){
    <div class="tots"><div><span>Subtotal</span><span>${brl(subtotal(o.itens))}</span></div>${o.desconto?`<div><span>Desconto</span><span>- ${brl(o.desconto)}</span></div>`:''}<div class="big"><span>TOTAL</span><span>${brl(total(o))}</span></div></div>
    ${!isOrc?`<div class="box"><div class="l">Pagamento</div>${o.pago?'Recebido via '+esc(o.forma):'A receber'}${e.pix?' · PIX: '+esc(e.pix):''}</div>`:(e.pix?`<div class="box"><div class="l">Pagamento</div>PIX: ${esc(e.pix)}</div>`:'')}
    ${o.obs?`<div class="box"><div class="l">${isOrc?'Condições':'Observações'}</div>${esc(o.obs).replace(/\n/g,'<br>')}</div>`:''}
-   ${fotos&&fotos.length?`<h4>Fotos do serviço</h4><div class="fg">${fotos.slice(0,12).map(f=>`<div class="fimg"><img src="${f.data}"><div>${f.tipo}</div></div>`).join('')}</div>`:''}
+   ${fotos&&fotos.length?`<h4>Fotos do serviço</h4><div class="fg">${fotos.slice(0,12).map(f=>`<div class="fimg"><img src="${f.data}"><div>${esc(f.tipo)}</div></div>`).join('')}</div>`:''}
    <div class="sig"><div>${esc(e.resp||e.nome)}<br>${esc(e.nome)}</div><div>${esc(c.nome)}<br>${isOrc?'De acordo':'Serviço recebido'}</div></div>
    <div class="ft">${esc(e.nome)} · ${esc(e.tel)}</div></div>`;
 }
@@ -1453,12 +1487,12 @@ async function renderPDF(html,name){
   try{const blob=await gerarPDF(html);await shareOrSave(blob,name,'application/pdf')}
   catch(e){console.error(e);toast('Não consegui gerar o PDF')}
 }
-const nomeDoc=(kind,o)=>cleanName(`${kind==='orc'?'Orcamento':'OS'} ${o.num} - ${cli(o.clienteId).nome.replace(/\s*\(exemplo\)/,'')}`)+'.pdf';
+const nomeDoc=(kind,o)=>cleanName(`${kind==='orc'?'Orcamento':'OS'} ${esc(o.num)} - ${cli(o.clienteId).nome.replace(/\s*\(exemplo\)/,'')}`)+'.pdf';
 const podeCompartilharArquivo=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
 function msgWhats(kind,o){const c=cli(o.clienteId),e=D.empresa;const nome=c.nome.replace(/\s*\(.*?\)/,'').split(' ')[0];
   if(kind==='orc'){const d=new Date(o.data+'T12:00');d.setDate(d.getDate()+(+o.validade||15));
-    return `Olá, ${nome}! Segue o orçamento Nº ${o.num} da ${e.nome}.\nTotal: ${brl(total(o))}\nVálido até ${fdate(d.toISOString().slice(0,10))}.\nQualquer dúvida, estou à disposição.${e.resp?'\n'+e.resp:''}`}
-  return `Olá, ${nome}! Segue a ordem de serviço Nº ${o.num} da ${e.nome}${o.titulo?' ('+o.titulo+')':''}.\nTotal: ${brl(total(o))}${o.pago?' · pago':''}.\nObrigado pela confiança!${e.resp?'\n'+e.resp:''}`}
+    return `Olá, ${nome}! Segue o orçamento Nº ${esc(o.num)} da ${e.nome}.\nTotal: ${brl(total(o))}\nVálido até ${fdate(d.toISOString().slice(0,10))}.\nQualquer dúvida, estou à disposição.${e.resp?'\n'+e.resp:''}`}
+  return `Olá, ${nome}! Segue a ordem de serviço Nº ${esc(o.num)} da ${e.nome}${o.titulo?' ('+o.titulo+')':''}.\nTotal: ${brl(total(o))}${o.pago?' · pago':''}.\nObrigado pela confiança!${e.resp?'\n'+e.resp:''}`}
 // Gera o PDF assim que a tela abre, para o envio sair na hora do toque (o iPhone exige isso para compartilhar)
 function prepararEnvio(kind,o){let p=null;return ()=>p||(p=(async()=>gerarPDF(docHTML(kind,o,kind==='os'?await fotosDaOS(o):null)))())}
 async function enviarWhats(kind,o,prep){
@@ -1494,7 +1528,7 @@ function relatorioHTML(mes){
   const pesE=sum(pes.filter(l=>l.tipo==='receita'),l=>l.valor),pesS=sum(pes.filter(l=>l.tipo==='despesa'),l=>l.valor);
   const cls=v=>v>=0?'pos':'neg';
   return `<div class="doc">
-   <div class="hd"><div class="brand">${e.logo?`<img src="${e.logo}">`:''}<div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.resp||'')}${e.doc?' · CNPJ/CPF: '+esc(e.doc):''}<br>${esc(e.tel)}</div></div></div>
+   <div class="hd"><div class="brand">${e.logo?`<img src="${esc(e.logo)}">`:''}<div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.resp||'')}${e.doc?' · CNPJ/CPF: '+esc(e.doc):''}<br>${esc(e.tel)}</div></div></div>
    <div class="ti"><div class="k">RELATÓRIO MENSAL</div><div class="n">${mesNome(mes)}</div><div class="d">Emitido em ${fdate(today())}</div></div></div>
    <h4>Empresa</h4>
    <div class="kpis">
@@ -1505,7 +1539,7 @@ function relatorioHTML(mes){
    </div>
    <h4>Despesas da empresa por categoria</h4>${catTable(byCat(emp.filter(l=>l.tipo==='despesa'&&!l.transf)),desp)}
    <h4>Serviços concluídos (${osM.length})</h4>
-   ${osM.length?`<table><thead><tr><th>Data</th><th>OS</th><th style="width:40%">Cliente / serviço</th><th class="r">Valor</th><th class="r">Pagamento</th></tr></thead><tbody>${osM.map(o=>`<tr><td>${fdate(o.data)}</td><td>${o.num}</td><td>${esc(cli(o.clienteId).nome)}<br><span style="color:#666">${esc(o.titulo||'')}</span></td><td class="r">${brl(total(o))}</td><td class="r">${o.pago?'Recebido':'A receber'}</td></tr>`).join('')}<tr><td colspan="3"><b>Total</b></td><td class="r"><b>${brl(sum(osM,total))}</b></td><td></td></tr></tbody></table>`:'<div class="box">Nenhuma ordem de serviço concluída no mês.</div>'}
+   ${osM.length?`<table><thead><tr><th>Data</th><th>OS</th><th style="width:40%">Cliente / serviço</th><th class="r">Valor</th><th class="r">Pagamento</th></tr></thead><tbody>${osM.map(o=>`<tr><td>${fdate(o.data)}</td><td>${esc(o.num)}</td><td>${esc(cli(o.clienteId).nome)}<br><span style="color:#666">${esc(o.titulo||'')}</span></td><td class="r">${brl(total(o))}</td><td class="r">${o.pago?'Recebido':'A receber'}</td></tr>`).join('')}<tr><td colspan="3"><b>Total</b></td><td class="r"><b>${brl(sum(osM,total))}</b></td><td></td></tr></tbody></table>`:'<div class="box">Nenhuma ordem de serviço concluída no mês.</div>'}
    <h4>Orçamentos</h4>
    <div class="kpis">
     <div class="kpi"><div class="l">Enviados</div><b>${orcsM.length}</b><small>${brl(sum(orcsM,total))}</small></div>
@@ -1516,7 +1550,7 @@ function relatorioHTML(mes){
    ${top.length?`<h4>Melhores clientes do mês</h4><table><thead><tr><th>Cliente</th><th class="r">Serviços</th><th class="r">Valor</th></tr></thead><tbody>${top.map(([id,v])=>`<tr><td>${esc(cli(id).nome)}</td><td class="r">${osM.filter(o=>o.clienteId===id).length}</td><td class="r">${brl(v)}</td></tr>`).join('')}</tbody></table>`:''}
    <h4>Pendências</h4>
    ${pendL.length||osRec.length?`<table><thead><tr><th>Vencimento</th><th style="width:45%">Descrição</th><th>Conta</th><th class="r">A receber</th><th class="r">A pagar</th></tr></thead><tbody>
-    ${osRec.map(o=>`<tr><td>${fdate(o.data)}</td><td>OS ${o.num} · ${esc(cli(o.clienteId).nome)}</td><td>Empresa</td><td class="r">${brl(total(o))}</td><td></td></tr>`).join('')}
+    ${osRec.map(o=>`<tr><td>${fdate(o.data)}</td><td>OS ${esc(o.num)} · ${esc(cli(o.clienteId).nome)}</td><td>Empresa</td><td class="r">${brl(total(o))}</td><td></td></tr>`).join('')}
     ${pendL.map(l=>`<tr><td>${fdate(l.data)}${l.data<today()?' <b class="neg">vencida</b>':''}</td><td>${esc(l.desc||l.cat)}</td><td>${l.conta==='empresa'?'Empresa':'Pessoal'}</td><td class="r">${l.tipo==='receita'?brl(l.valor):''}</td><td class="r">${l.tipo==='despesa'?brl(l.valor):''}</td></tr>`).join('')}
    </tbody></table>`:'<div class="box">Nenhuma conta pendente.</div>'}
    <h4>Finanças pessoais</h4>
