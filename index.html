@@ -17,6 +17,7 @@
   --r:14px; --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%}
 body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;-webkit-tap-highlight-color:transparent}
 header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px}
@@ -130,6 +131,27 @@ textarea{min-height:70px;resize:vertical}
 .doc h4{margin:24px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid #FFC400;padding-bottom:5px}
 .doc .pos{color:#1f8a4c}.doc .neg{color:#c2372b}
 .doc .bar{height:6px;background:#eee;border-radius:3px;margin-top:3px}.doc .bar i{display:block;height:100%;background:#111;border-radius:3px}
+#login{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,0px) + 24px) max(24px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(24px,env(safe-area-inset-left,0px))}
+#login .lg-wrap{width:100%;max-width:400px;margin:auto;display:flex;flex-direction:column;gap:12px}
+#login .lg-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-bottom:22px}
+#login .lg-logo{width:84px;height:84px;border-radius:22px;background:var(--yel);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+#login .lg-logo img{width:100%;height:100%;object-fit:cover}
+#login .lg-name{font-size:22px;font-weight:800;margin:4px 0 0;text-wrap:balance}
+#login .lg-sub{color:var(--mut);font-size:15px;margin:0}
+.lg-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 16px var(--font);cursor:pointer;padding:0 18px}
+.lg-btn svg{width:22px;height:22px;flex:none}
+.lg-btn.apple{background:#000;color:#fff;border-color:#000}
+.lg-btn.main{background:var(--yel);border-color:var(--yel)}
+.lg-btn:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.lg-link{background:none;border:0;color:var(--mut);font:600 14px var(--font);padding:10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lg-back{align-self:flex-start;background:none;border:0;font:700 15px var(--font);color:var(--ink);padding:6px 0;cursor:pointer;display:flex;align-items:center;gap:6px}
+.lg-title{font-size:24px;font-weight:800;margin:6px 0 4px}
+.lg-pass{position:relative}.lg-pass input{padding-right:64px}
+.lg-pass button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font:700 13px var(--font);color:var(--mut);padding:8px;cursor:pointer}
+.lg-msg{font-size:14px;line-height:1.45;min-height:20px;color:var(--bad)}
+.lg-msg.ok{color:var(--ok)}
+.lg-div{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:4px 0}.lg-div:before,.lg-div:after{content:"";flex:1;height:1px;background:var(--line)}
 @media (max-width:420px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -142,6 +164,7 @@ textarea{min-height:70px;resize:vertical}
 <main id="app"></main>
 <button class="fab" id="fab" aria-label="Novo">+</button>
 <nav id="nav"></nav>
+<div id="login" hidden></div>
 <div id="pdfhost"></div>
 <!-- html2pdf.js 0.10.1 (MIT) -->
 <script src="html2pdf.bundle.min.js"></script>
@@ -685,7 +708,7 @@ function apagarExemplo(silent){
 function vMais(){
   app.innerHTML=`<h2>Mais</h2>
   <div class="card list">
-   <div class="item" data-go="nv"><div class="grow"><div class="t">Conta e nuvem</div><div class="s">${Cloud.user?esc(Cloud.user.email)+' · '+Cloud.label():Cloud.enabled()?'Entre para salvar seus dados na internet':'Em configuração'}</div></div>›</div>
+   <div class="item" data-go="nv"><div class="grow"><div class="t">Conta e nuvem</div><div class="s">${Cloud.user?esc(contaNome(Cloud.user))+' · '+Cloud.label():Cloud.enabled()?'Entre para salvar seus dados na internet':'Em configuração'}</div></div>›</div>
    <div class="item" data-go="emp"><div class="grow"><div class="t">Minha empresa</div><div class="s">Nome, logo, telefone, CNPJ, PIX, condições</div></div>›</div>
    <div class="item" data-go="cg"><div class="grow"><div class="t">Catálogo de serviços</div><div class="s">${D.catalogo.length} serviço(s) com preço padrão</div></div>›</div>
    <div class="item" data-go="cli"><div class="grow"><div class="t">Clientes</div><div class="s">${D.clientes.length} cadastrados</div></div>›</div>
@@ -786,7 +809,7 @@ function backup(){
 // ---------- Nuvem (Supabase) ----------
 const SB_URL='https://xnymlqqiheuwjtscxtpv.supabase.co', SB_KEY='sb_publishable_u96-Pnd7xJI7BaAPmJFDmQ_xpBfyZIQ';
 const SKEY='sosgestao.sync';
-const Cloud={sb:null,user:null,state:'off',timer:null,busy:false,
+const Cloud={sb:null,user:null,state:'off',timer:null,busy:false,providers:{},ready:false,
   enabled(){return !!(SB_URL&&SB_KEY&&window.supabase)},
   meta(){try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}},
   setMeta(m){try{localStorage.setItem(SKEY,JSON.stringify(Object.assign(this.meta(),m)))}catch(e){}},
@@ -795,8 +818,11 @@ const Cloud={sb:null,user:null,state:'off',timer:null,busy:false,
   async init(){
     if(!this.enabled())return;
     try{this.sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sosgestao-auth'}})}catch(e){console.error(e);return}
+    fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(d=>{this.providers=d.external||{};if(!$('#login').hidden&&$('#login .lg-brand'))loginInicio()}).catch(()=>{});
     this.sb.auth.onAuthStateChange((ev,session)=>{
-      const u=session?session.user:null;const changed=(u&&u.id)!==(this.user&&this.user.id);this.user=u;
+      const u=session?session.user:null;
+      if(ev==='INITIAL_SESSION'){this.ready=true;if(!u&&!this.meta().skipLogin)setTimeout(showLogin,0)}
+      if(u)setTimeout(hideLogin,0);const changed=(u&&u.id)!==(this.user&&this.user.id);this.user=u;
       if(ev==='PASSWORD_RECOVERY')setTimeout(novaSenha,300);
       if(changed){setTimeout(()=>{if(this.user)this.pull();else this.status('off');if(tab==='mais')render()},0)}
     });
@@ -861,6 +887,68 @@ const Cloud={sb:null,user:null,state:'off',timer:null,busy:false,
     this.state='ok';render();
   }
 };
+// ---------- Tela de login ----------
+const TEL_DOM='celular.sosgestao.app';
+const telEmail=t=>{let d=onlyDigits(t);if(d.length===10||d.length===11)d='55'+d;return d.length>=12&&d.length<=13?`${d}@${TEL_DOM}`:null};
+const isTelEmail=e=>(e||'').endsWith('@'+TEL_DOM);
+const fmtTelDigits=d=>d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:d;
+const contaNome=u=>u?(isTelEmail(u.email)?fmtTelDigits(u.email.split('@')[0].replace(/^55/,'')):u.email):'';
+const IC={
+ apple:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.62c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.33-3.52zM14.2 6.16c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>',
+ cel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+ mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
+ back:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
+function showLogin(){const el=$('#login');el.hidden=false;loginInicio()}
+function hideLogin(){$('#login').hidden=true}
+function loginMarca(){const e=D.empresa;return `<div class="lg-brand"><div class="lg-logo">${e.logo?`<img src="${e.logo}" alt="">`:'SOS'}</div><h1 class="lg-name">${esc(e.nome||'SOS Gestão')}</h1><p class="lg-sub">Orçamentos, serviços e finanças</p></div>`}
+function loginInicio(){
+  const el=$('#login');
+  el.innerHTML=`<div class="lg-wrap">${loginMarca()}
+   ${Cloud.providers.apple?`<button class="lg-btn apple" data-m="apple">${IC.apple}Continuar com Apple</button>`:''}
+   <button class="lg-btn" data-m="cel">${IC.cel}Entrar com celular e senha</button>
+   <button class="lg-btn" data-m="mail">${IC.mail}Entrar com e-mail e senha</button>
+   <button class="lg-link" data-m="skip" style="margin-top:14px">Usar sem conta (dados só neste celular)</button></div>`;
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
+    if(m==='skip'){Cloud.setMeta({skipLogin:true});hideLogin();return}
+    if(m==='apple'){Cloud.sb.auth.signInWithOAuth({provider:'apple',options:{redirectTo:location.origin+location.pathname}}).then(({error})=>{if(error)toast(erroAuth(error))});return}
+    loginForm(m,'entrar')});
+}
+function loginForm(tipo,modo){
+  const el=$('#login');const cel=tipo==='cel',novo=modo==='criar';
+  el.innerHTML=`<div class="lg-wrap"><button class="lg-back" data-back>${IC.back}Voltar</button>
+   <h2 class="lg-title">${novo?'Criar conta':'Entrar'} com ${cel?'celular':'e-mail'}</h2>
+   <form id="lg-f" novalidate style="display:flex;flex-direction:column;gap:2px">
+    ${cel?`<label for="lg-id">Celular com DDD</label><input id="lg-id" inputmode="tel" autocomplete="tel-national" placeholder="(17) 99999-9999">`
+         :`<label for="lg-id">E-mail</label><input id="lg-id" type="email" inputmode="email" autocomplete="email" placeholder="seuemail@exemplo.com">`}
+    <label for="lg-pw">Senha</label><div class="lg-pass"><input id="lg-pw" type="password" autocomplete="${novo?'new-password':'current-password'}" placeholder="${novo?'Pelo menos 6 caracteres':''}"><button type="button" data-eye>Mostrar</button></div>
+    <div class="lg-msg" id="lg-msg" role="status" style="margin-top:8px"></div>
+    <button class="lg-btn main" type="submit">${novo?'Criar conta':'Entrar'}</button>
+   </form>
+   <button class="lg-link" data-mode>${novo?'Já tenho conta. Entrar':'Não tem conta? Criar conta'}</button>
+   ${!novo?(cel?`<p class="hint" style="text-align:center;margin:0">Esqueceu a senha? Peça para o administrador do app criar uma nova para você.</p>`:`<button class="lg-link" data-forgot style="margin-top:-6px">Esqueci a senha</button>`):''}</div>`;
+  const id=el.querySelector('#lg-id'),pw=el.querySelector('#lg-pw'),msg=(t,ok)=>{const m=el.querySelector('#lg-msg');m.textContent=t;m.classList.toggle('ok',!!ok)};
+  if(cel)id.oninput=()=>{const d=onlyDigits(id.value).slice(0,11);id.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d};
+  el.querySelector('[data-eye]').onclick=e=>{const v=pw.type==='password';pw.type=v?'text':'password';e.target.textContent=v?'Ocultar':'Mostrar'};
+  el.querySelector('[data-back]').onclick=loginInicio;
+  el.querySelector('[data-mode]').onclick=()=>loginForm(tipo,novo?'entrar':'criar');
+  const fg=el.querySelector('[data-forgot]');fg&&(fg.onclick=async()=>{const e=id.value.trim();if(!e){msg('Digite seu e-mail acima e toque de novo em "Esqueci a senha".');return}
+    const {error}=await Cloud.sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});msg(error?erroAuth(error):'Enviamos um link para '+e+' para criar uma nova senha.',!error)});
+  el.querySelector('#lg-f').onsubmit=async ev=>{ev.preventDefault();
+    const email=cel?telEmail(id.value):id.value.trim();
+    if(!email||(!cel&&!/^\S+@\S+\.\S+$/.test(email))){msg(cel?'Digite o celular com DDD, por exemplo (17) 99999-9999.':'Digite um e-mail válido.');id.focus();return}
+    if(pw.value.length<6){msg('A senha precisa ter pelo menos 6 caracteres.');pw.focus();return}
+    const btn=el.querySelector('[type=submit]');btn.disabled=true;msg(novo?'Criando conta…':'Entrando…',true);
+    try{
+      if(novo){const {data,error}=await Cloud.sb.auth.signUp({email,password:pw.value,options:{emailRedirectTo:location.origin+location.pathname,data:cel?{celular:onlyDigits(id.value)}:{}}});
+        if(error){msg(erroAuth(error).replace('Este e-mail',cel?'Este celular':'Este e-mail'));return}
+        if(!data.session){msg('Conta criada! Enviamos um link para '+email+'. Abra o e-mail, toque no link e depois volte aqui para entrar.',true);return}}
+      else{const {error}=await Cloud.sb.auth.signInWithPassword({email,password:pw.value});
+        if(error){msg(/invalid login/i.test(error.message||'')?(cel?'Celular ou senha incorretos.':'E-mail ou senha incorretos.'):erroAuth(error));return}}
+      Cloud.setMeta({skipLogin:false});hideLogin();toast(novo?'Conta criada':'Bem-vindo de volta');
+    }finally{btn.disabled=false}
+  };
+  setTimeout(()=>id.focus(),50);
+}
 function temDadosReais(){return D.clientes.some(x=>!x.ex)||D.orcs.some(x=>!x.ex)||D.os.some(x=>!x.ex)||D.lanc.some(x=>!x.ex)}
 function conflitoNuvem(row){
   sheet('Qual versão manter?',`<p class="hint">Este celular tem dados que ainda não foram para a nuvem, e a nuvem também tem dados salvos em <b>${new Date(row.updated_at).toLocaleString('pt-BR')}</b> (${(row.data.clientes||[]).length} clientes, ${(row.data.orcs||[]).length} orçamentos, ${(row.data.lanc||[]).length} lançamentos).</p>
@@ -885,16 +973,17 @@ function contaNuvem(){
   if(!Cloud.enabled()){sheet('Conta e nuvem','<p class="hint">A nuvem ainda está sendo configurada. Por enquanto, faça backups em Mais → Backup.</p>');return}
   if(Cloud.user){
     const m=Cloud.meta();
-    sheet('Conta e nuvem',`<div class="card"><div class="ftit">Conta</div><div style="font-weight:700;margin-top:4px">${esc(Cloud.user.email)}</div>
+    sheet('Conta e nuvem',`<div class="card"><div class="ftit">Conta</div><div style="font-weight:700;margin-top:4px">${esc(contaNome(Cloud.user))}</div>
       <div class="hint" style="margin-top:6px">${Cloud.label()}${m.lastSync?' · última sincronização '+new Date(m.lastSync).toLocaleString('pt-BR'):''}</div></div>
       <p class="hint">Tudo o que você salva vai para a nuvem automaticamente. Em outro celular, é só entrar com o mesmo e-mail e senha.</p>
       <button class="btn y w" data-sync>Sincronizar agora</button>
       <button class="btn l w" data-out style="margin-top:8px">Sair da conta</button><div id="nv-msg"></div>`,(s,close)=>{
       s.querySelector('[data-sync]').onclick=async()=>{if(Cloud.state==='conflict'){close();Cloud.state='ok';Cloud.pull();return}toast('Sincronizando…');Cloud.meta().dirty?await Cloud.push():await Cloud.pull();toast(Cloud.label())};
-      s.querySelector('[data-out]').onclick=()=>{const box=s.querySelector('#nv-msg');askConfirm(box,'Sair da conta? Os dados continuam neste celular, mas param de ir para a nuvem.',async()=>{await Cloud.sb.auth.signOut().catch(()=>{});Cloud.user=null;Cloud.status('off');close();render();toast('Você saiu da conta')});box.querySelector('[data-y]').textContent='Sim, sair'};
+      s.querySelector('[data-out]').onclick=()=>{const box=s.querySelector('#nv-msg');askConfirm(box,'Sair da conta? Os dados continuam neste celular, mas param de ir para a nuvem.',async()=>{await Cloud.sb.auth.signOut().catch(()=>{});Cloud.user=null;Cloud.setMeta({skipLogin:false});Cloud.status('off');close();render();showLogin()});box.querySelector('[data-y]').textContent='Sim, sair'};
     });
     return;
   }
+  showLogin();return;
   sheet('Entrar na nuvem',`<p class="hint">Com uma conta, seus dados e fotos ficam salvos na internet e voltam se você trocar ou perder o celular.</p>
     <label for="nv-email">E-mail</label><input id="nv-email" type="email" autocomplete="email" inputmode="email">
     <label for="nv-pass">Senha</label><input id="nv-pass" type="password" autocomplete="current-password">
