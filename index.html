@@ -58,6 +58,8 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);text-transform:uppercase;le
 .p-pessoal{background:#e8e3f7;color:#4a3a8a}
 .btn{border:0;border-radius:12px;padding:12px 16px;font:700 15px var(--font);cursor:pointer;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.y{background:var(--yel);color:var(--ink)}
+.btn.wa{background:#1fa855;color:#fff}
+.btn.wa svg{width:20px;height:20px}
 .btn.l{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
 .btn.s{padding:8px 12px;font-size:13px;border-radius:10px}
 .btn.red{background:var(--bad)}
@@ -75,6 +77,13 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);text-transform:uppercase;le
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.04em}
 input,select,textarea{width:100%;font:16px var(--font);padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input,select{height:48px;min-width:0;max-width:100%;display:block}
+input[type=checkbox]{height:auto;display:inline-block}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;line-height:1.2;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
+select{-webkit-appearance:none;appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23151515' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.g2>*,.g3>*{min-width:0}
 textarea{min-height:70px;resize:vertical}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
@@ -501,9 +510,10 @@ function viewOrc(id){
    <div class="list" style="margin-top:8px">${o.itens.map(i=>`<div class="item" style="cursor:default"><div class="grow"><div class="t" style="white-space:normal">${esc(i.desc)}</div><div class="s">${i.qtd} ${esc(i.un)} × ${brl(i.valor)}</div></div><div class="v">${brl(i.qtd*i.valor)}</div></div>`).join('')}</div>
    ${o.desconto?`<div class="row between hint"><span>Desconto</span><span>- ${brl(o.desconto)}</span></div>`:''}
    <div class="tot"><span>Total</span><span>${brl(total(o))}</span></div></div>
-   <button class="btn y w" data-pdf>Gerar PDF e enviar</button>
+   <button class="btn wa w" data-wapdf><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Enviar orçamento no WhatsApp</button>
    <div class="actions">
-     <button class="btn l" data-wa>Mandar resumo no WhatsApp</button>
+     <button class="btn l" data-pdf>Salvar PDF</button>
+     <button class="btn l" data-wa>Só mensagem de texto</button>
      <button class="btn l" data-ed>Editar</button>
      ${o.status!=='aprovado'?`<button class="btn" data-ap>Aprovado → criar OS</button>`:`<button class="btn" data-goos>Ver ordem de serviço</button>`}
      ${o.status==='aberto'?`<button class="btn l" data-rc>Marcar recusado</button>`:`<button class="btn l" data-ab>Voltar p/ aguardando</button>`}
@@ -511,8 +521,10 @@ function viewOrc(id){
      <button class="btn l" data-del style="color:var(--bad);border-color:var(--bad)">Excluir</button>
    </div>`,(s,close)=>{
     const q=k=>s.querySelector(k);
-    q('[data-pdf]').onclick=()=>makePDF('orc',o);
-    q('[data-wa]').onclick=()=>{location.href=waLink(c.tel,resumoTxt('Orçamento',o))};
+    const prep=prepararEnvio('orc',o);setTimeout(()=>{prep().catch(()=>{})},400);
+    q('[data-wapdf]').onclick=()=>enviarWhats('orc',o,prep);
+    q('[data-pdf]').onclick=async()=>{try{toast('Preparando o PDF…');await shareOrSave(await prep(),nomeDoc('orc',o),'application/pdf')}catch(e){toast('Não consegui gerar o PDF')}};
+    q('[data-wa]').onclick=()=>{if(!c.tel){toast('Cadastre o WhatsApp do cliente');return}location.href=waLink(c.tel,resumoTxt('Orçamento',o))};
     q('[data-ed]').onclick=()=>{close();editOrc(o)};
     q('[data-ap]')&&(q('[data-ap]').onclick=()=>{o.status='aprovado';const os=criarOSdeOrc(o);save();close();render();toast('OS '+os.num+' criada');editOS(os)});
     q('[data-goos]')&&(q('[data-goos]').onclick=()=>{const os=D.os.find(x=>x.orcId===o.id);close();os?viewOS(os.id):toast('OS não encontrada')});
@@ -583,7 +595,8 @@ function viewOS(id){
    <div style="margin-top:8px;font-weight:600">${esc(o.titulo)}</div>
    <div class="tot"><span>Total</span><span>${brl(total(o))}</span></div>
    <div class="row"><span class="pill p-${o.status}">${({agendada:'Agendada',andamento:'Em andamento',concluida:'Concluída'})[o.status]}</span><span class="pill">${o.pago?'Recebido · '+esc(o.forma):'A receber'}</span></div></div>
-   <button class="btn y w" data-pdf>Gerar PDF da OS e enviar</button>
+   <button class="btn wa w" data-wapdf><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Enviar OS no WhatsApp</button>
+   <button class="btn l w" data-pdf style="margin-top:8px">Salvar PDF da OS</button>
    <h3>Fotos do serviço</h3>
    <div class="card">
     <div class="ftit">Antes</div><div class="fotos" id="fx-antes"></div>
@@ -600,8 +613,10 @@ function viewOS(id){
    </div>`,(s,close)=>{
     const q=k=>s.querySelector(k);
     q('[data-pdf]').onclick=()=>makePDF('os',o);
+    let prepOS=prepararEnvio('os',o);const novoPrep=()=>{prepOS=prepararEnvio('os',o);setTimeout(()=>{prepOS().catch(()=>{})},400)};
+    q('[data-wapdf]').onclick=()=>enviarWhats('os',o,prepOS);
     q('[data-ed]').onclick=()=>{close();editOS(o)};
-    const drawF=()=>{fotoThumbs(o,'antes',q('#fx-antes'),drawF);fotoThumbs(o,'depois',q('#fx-depois'),drawF)};drawF();
+    const drawF=()=>{fotoThumbs(o,'antes',q('#fx-antes'),drawF);fotoThumbs(o,'depois',q('#fx-depois'),drawF);novoPrep()};drawF();
     ['antes','depois'].forEach(t=>q('#fi-'+t).onchange=async ev=>{const files=[...ev.target.files];ev.target.value='';if(!files.length)return;toast('Salvando foto…');
       try{for(const f of files){const data=await imgToJpeg(f);const id=uid();await FDB.put({id,data});(o.fotos=o.fotos||[]).push({id,tipo:t})}save();drawF();toast(files.length>1?files.length+' fotos salvas':'Foto salva')}
       catch(e){console.error(e);toast('Não consegui salvar a foto')}});
@@ -1184,9 +1199,11 @@ function editCats(){
       D.cats.receita=p('#ct-r').length?p('#ct-r'):['Outros'];D.cats.despesa=p('#ct-d').length?p('#ct-d'):['Outros'];save();close();toast('Categorias salvas')};
   });
 }
-async function shareOrSave(blob,name,type){
+async function shareOrSave(blob,name,type,text){
   const file=new File([blob],name,{type});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){const data={files:[file],title:name};if(text)data.text=text;
+    try{await navigator.share(data);return}catch(e){if(e.name==='AbortError')return;
+      if(e.name==='NotAllowedError'){sheet('Arquivo pronto',`<p class="hint">${esc(name)}</p><button class="btn y w" data-go>Enviar agora</button>`,(s,close)=>{s.querySelector('[data-go]').onclick=()=>{close();navigator.share(data).catch(()=>{})}});return}}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
 }
 function backup(){
@@ -1424,19 +1441,38 @@ function docHTML(kind,o,fotos){
    <div class="sig"><div>${esc(e.resp||e.nome)}<br>${esc(e.nome)}</div><div>${esc(c.nome)}<br>${isOrc?'De acordo':'Serviço recebido'}</div></div>
    <div class="ft">${esc(e.nome)} · ${esc(e.tel)}</div></div>`;
 }
+let pdfFila=Promise.resolve();
+function gerarPDF(html){ // um PDF por vez, porque todos usam a mesma área escondida
+  const run=pdfFila.then(async()=>{const host=$('#pdfhost');host.innerHTML=html;
+    try{return await html2pdf().set({margin:0,image:{type:'jpeg',quality:.92},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},pagebreak:{mode:['css','legacy'],avoid:['tr','.fimg','.box','.kpis','h4']},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']}}).from(host.firstElementChild).outputPdf('blob')}
+    finally{host.innerHTML=''}});
+  pdfFila=run.catch(()=>{});return run}
 async function renderPDF(html,name){
   if(!window.html2pdf){toast('Gerador de PDF indisponível neste navegador.');return}
   toast('Gerando PDF…');
-  const host=$('#pdfhost');host.innerHTML=html;
-  try{
-    const blob=await html2pdf().set({margin:0,image:{type:'jpeg',quality:.92},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},pagebreak:{mode:['css','legacy'],avoid:['tr','.fimg','.box','.kpis','h4']},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']}}).from(host.firstElementChild).outputPdf('blob');
+  try{const blob=await gerarPDF(html);await shareOrSave(blob,name,'application/pdf')}
+  catch(e){console.error(e);toast('Não consegui gerar o PDF')}
+}
+const nomeDoc=(kind,o)=>cleanName(`${kind==='orc'?'Orcamento':'OS'} ${o.num} - ${cli(o.clienteId).nome.replace(/\s*\(exemplo\)/,'')}`)+'.pdf';
+const podeCompartilharArquivo=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){return false}};
+function msgWhats(kind,o){const c=cli(o.clienteId),e=D.empresa;const nome=c.nome.replace(/\s*\(.*?\)/,'').split(' ')[0];
+  if(kind==='orc'){const d=new Date(o.data+'T12:00');d.setDate(d.getDate()+(+o.validade||15));
+    return `Olá, ${nome}! Segue o orçamento Nº ${o.num} da ${e.nome}.\nTotal: ${brl(total(o))}\nVálido até ${fdate(d.toISOString().slice(0,10))}.\nQualquer dúvida, estou à disposição.${e.resp?'\n'+e.resp:''}`}
+  return `Olá, ${nome}! Segue a ordem de serviço Nº ${o.num} da ${e.nome}${o.titulo?' ('+o.titulo+')':''}.\nTotal: ${brl(total(o))}${o.pago?' · pago':''}.\nObrigado pela confiança!${e.resp?'\n'+e.resp:''}`}
+// Gera o PDF assim que a tela abre, para o envio sair na hora do toque (o iPhone exige isso para compartilhar)
+function prepararEnvio(kind,o){let p=null;return ()=>p||(p=(async()=>gerarPDF(docHTML(kind,o,kind==='os'?await fotosDaOS(o):null)))())}
+async function enviarWhats(kind,o,prep){
+  if(!window.html2pdf){toast('Gerador de PDF indisponível neste navegador.');return}
+  const c=cli(o.clienteId),txt=msgWhats(kind,o),name=nomeDoc(kind,o);
+  try{toast('Preparando o PDF…');const blob=await prep();
+    if(podeCompartilharArquivo()){await shareOrSave(blob,name,'application/pdf',txt);return}
     await shareOrSave(blob,name,'application/pdf');
+    if(c.tel){toast('PDF baixado. Anexe no WhatsApp que vai abrir.');setTimeout(()=>{location.href=waLink(c.tel,txt)},900)}
   }catch(e){console.error(e);toast('Não consegui gerar o PDF')}
-  finally{host.innerHTML=''}
 }
 async function makePDF(kind,o){
   const fotos=kind==='os'?await fotosDaOS(o):null;
-  await renderPDF(docHTML(kind,o,fotos),cleanName(`${kind==='orc'?'Orcamento':'OS'} ${o.num} - ${cli(o.clienteId).nome.replace(/\s*\(exemplo\)/,'')}`)+'.pdf');
+  await renderPDF(docHTML(kind,o,fotos),nomeDoc(kind,o));
 }
 function relatorioHTML(mes){
   const e=D.empresa;const inM=x=>x.data.slice(0,7)===mes;
