@@ -716,7 +716,7 @@ function vMais(){
    <div class="item" data-go="bk"><div class="grow"><div class="t">Backup</div><div class="s">Salvar cópia ou restaurar os dados</div></div>›</div>
    <div class="item" data-go="ex"><div class="grow"><div class="t">Dados de teste</div><div class="s">${temExemplo()?'Exemplos carregados · toque para apagar':'Carregar exemplos para conhecer o app'}</div></div>›</div>
   </div>
-  ${Cloud.user?'':`<div class="card hint"><b>Importante:</b> sem entrar na conta, os dados ficam só neste celular. Entre em <b>Conta e nuvem</b> para salvar na internet, ou faça um backup toda semana (Mais → Backup).</div>`}`;
+`;
   app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,cg:vCatalogo,nv:contaNuvem})[el.dataset.go]());
 }
 
@@ -821,7 +821,7 @@ const Cloud={sb:null,user:null,state:'off',timer:null,busy:false,providers:{},re
     fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(d=>{this.providers=d.external||{};if(!$('#login').hidden&&$('#login .lg-brand'))loginInicio()}).catch(()=>{});
     this.sb.auth.onAuthStateChange((ev,session)=>{
       const u=session?session.user:null;
-      if(ev==='INITIAL_SESSION'){this.ready=true;if(!u&&!this.meta().skipLogin)setTimeout(showLogin,0)}
+      if(ev==='INITIAL_SESSION'){this.ready=true;if(!u)setTimeout(showLogin,0)}
       if(u)setTimeout(hideLogin,0);const changed=(u&&u.id)!==(this.user&&this.user.id);this.user=u;
       if(ev==='PASSWORD_RECOVERY')setTimeout(novaSenha,300);
       if(changed){setTimeout(()=>{if(this.user)this.pull();else this.status('off');if(tab==='mais')render()},0)}
@@ -907,9 +907,8 @@ function loginInicio(){
    ${Cloud.providers.apple?`<button class="lg-btn apple" data-m="apple">${IC.apple}Continuar com Apple</button>`:''}
    <button class="lg-btn" data-m="cel">${IC.cel}Entrar com celular e senha</button>
    <button class="lg-btn" data-m="mail">${IC.mail}Entrar com e-mail e senha</button>
-   <button class="lg-link" data-m="skip" style="margin-top:14px">Usar sem conta (dados só neste celular)</button></div>`;
+   <p class="hint" style="text-align:center;margin:14px 0 0">Seus dados e os dos seus clientes ficam salvos com segurança na nuvem.</p></div>`;
   el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
-    if(m==='skip'){Cloud.setMeta({skipLogin:true});hideLogin();return}
     if(m==='apple'){Cloud.sb.auth.signInWithOAuth({provider:'apple',options:{redirectTo:location.origin+location.pathname}}).then(({error})=>{if(error)toast(erroAuth(error))});return}
     loginForm(m,'entrar')});
 }
@@ -979,7 +978,7 @@ function contaNuvem(){
       <button class="btn y w" data-sync>Sincronizar agora</button>
       <button class="btn l w" data-out style="margin-top:8px">Sair da conta</button><div id="nv-msg"></div>`,(s,close)=>{
       s.querySelector('[data-sync]').onclick=async()=>{if(Cloud.state==='conflict'){close();Cloud.state='ok';Cloud.pull();return}toast('Sincronizando…');Cloud.meta().dirty?await Cloud.push():await Cloud.pull();toast(Cloud.label())};
-      s.querySelector('[data-out]').onclick=()=>{const box=s.querySelector('#nv-msg');askConfirm(box,'Sair da conta? Os dados continuam neste celular, mas param de ir para a nuvem.',async()=>{await Cloud.sb.auth.signOut().catch(()=>{});Cloud.user=null;Cloud.setMeta({skipLogin:false});Cloud.status('off');close();render();showLogin()});box.querySelector('[data-y]').textContent='Sim, sair'};
+      s.querySelector('[data-out]').onclick=()=>{const box=s.querySelector('#nv-msg');askConfirm(box,'Sair da conta? Para usar o app de novo, será preciso entrar com seu celular ou e-mail.',async()=>{await Cloud.sb.auth.signOut().catch(()=>{});Cloud.user=null;Cloud.setMeta({skipLogin:false});Cloud.status('off');close();render();showLogin()});box.querySelector('[data-y]').textContent='Sim, sair'};
     });
     return;
   }
