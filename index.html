@@ -204,6 +204,62 @@ textarea{min-height:70px;resize:vertical}
 .ig-fields{margin-top:6px}
 .ig-cap textarea{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent;min-height:150px;padding:12px 0;font-size:15px}
 .ig-cap textarea:focus-visible{outline:none;border-color:#0095f6}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font:600 13px var(--font);cursor:pointer}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.fin-hero{background:var(--ink);color:#fff;border-radius:20px;padding:16px 18px 18px;margin-bottom:14px}
+.fin-hero .mn{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.fin-hero .mn button{background:rgba(255,255,255,.1);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
+.fin-hero .mn b{font-size:15px}
+.fin-hero .lb{font-size:13px;color:#bdb8aa}
+.fin-hero .big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0 14px;letter-spacing:-.01em}
+.fin-hero .io{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fin-hero .io div{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px}
+.fin-hero .io span{font-size:12px;color:#bdb8aa;display:flex;align-items:center;gap:6px}
+.fin-hero .io b{display:block;font-size:17px;font-variant-numeric:tabular-nums;margin-top:2px}
+.fin-hero .up{color:#5fd38d}.fin-hero .dn{color:#ff8a7a}
+.fin-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+.fin-acts button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px var(--font);color:var(--ink);cursor:pointer}
+.fin-acts i{width:54px;height:54px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-style:normal}
+.fin-acts i svg{width:24px;height:24px}
+.fin-acts button:first-child i{background:var(--yel);border-color:var(--yel)}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
+.sec-h h3{margin:0}.sec-h button{background:none;border:0;color:var(--info);font:600 13px var(--font);cursor:pointer}
+.chart svg{width:100%;height:auto;display:block}
+.chart .cl{font:600 11px var(--font);fill:var(--mut)}.chart .cl.cur{fill:var(--ink)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.catrow{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:7px 0}
+.catrow i{width:12px;height:12px;border-radius:4px;display:block}
+.catrow .nm{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catrow .vl{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.catrow .vl small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eee;margin:4px 0 8px}
+.stack span{display:block;height:100%}
+.day{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:14px 2px 6px}
+.lx{display:flex;gap:12px;align-items:center;padding:11px 12px;background:var(--card);cursor:pointer;border-bottom:1px solid var(--line)}
+.lgroup{border:1px solid var(--line);border-radius:14px;overflow:hidden}.lgroup .lx:last-child{border-bottom:0}
+.lx .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:none}
+.lx .md{flex:1;min-width:0}.lx .md .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx .md .s{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.lx .rt{text-align:right;flex:none}.lx .rt b{font-variant-numeric:tabular-nums;font-size:15px;display:block}
+.prevbox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:left}
+.prevbox span{font-size:12px;color:var(--mut)}.prevbox b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kp div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kp span{font-size:12px;color:var(--mut)}.kp b{display:block;font-size:19px;font-variant-numeric:tabular-nums;margin-top:2px}
+.kp small{font-size:11.5px;color:var(--mut)}
+.rank{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rank:last-child{border-bottom:0}.rank em{font-style:normal;font-weight:800;color:var(--mut);text-align:center}
+.rank .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank .nm small{display:block;color:var(--mut);font-size:12px}
+.rank b{font-variant-numeric:tabular-nums}
+.cprof{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.cprof .av{width:62px;height:62px;border-radius:50%;background:var(--yel);display:grid;place-items:center;font-weight:900;font-size:22px;flex:none}
+.cprof .nm{font-size:19px;font-weight:800}.cprof .sb{font-size:13px;color:var(--mut);line-height:1.4}
+.tl{position:relative;padding-left:18px}.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl .ev{position:relative;padding:8px 0 8px 6px;cursor:pointer}.tl .ev:before{content:"";position:absolute;left:-17px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--ink);border:2px solid var(--bg)}
+.tl .ev.orc:before{background:var(--yel)}
+.tl .ev .t{font-weight:700;font-size:14px}.tl .ev .s{font-size:12.5px;color:var(--mut)}
+.cl-it .av{width:40px;height:40px;border-radius:50%;background:#eee;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
 @media (max-width:420px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -412,8 +468,8 @@ function bindItens(s,desconto){
   s.addEventListener('input',upd);upd();
   return ()=>({itens:read(),desconto:num(s.querySelector('#f-desc').value)});
 }
-function editOrc(o){
-  const novo=!o;o=o||{id:uid(),num:peekNum('orc'),data:today(),validade:D.empresa.validade||15,itens:[],desconto:0,obs:D.empresa.termos||'',status:'aberto',clienteId:''};
+function editOrc(o,preCli){
+  const novo=!o;o=o||{id:uid(),num:peekNum('orc'),data:today(),validade:D.empresa.validade||15,itens:[],desconto:0,obs:D.empresa.termos||'',status:'aberto',clienteId:preCli||''};
   sheet(novo?'Novo orçamento':'Editar orçamento '+o.num,`
    ${clienteFields(o.clienteId)}
    <div class="g2"><div><label for="f-data">Data</label><input type="date" id="f-data" value="${o.data}"></div><div><label for="f-val">Validade (dias)</label><input id="f-val" inputmode="numeric" value="${o.validade}"></div></div>
@@ -583,29 +639,148 @@ async function montarPost(o){
 }
 
 // ---------- Finanças ----------
+let finFiltro='todos';
+const RANK_CORES=['#1f6feb','#e5534b','#2da44e','#d29922','#8250df','#1b7c83','#bf3989','#57606a','#fb8f44','#0969da'];
+const CAT_CORES=['#2c62b8','#c2372b','#1f8a4c','#b7791f','#6b46c1','#0f766e','#be185d','#4b5563','#d97706','#0369a1'];
+function catCor(cat){let h=0;for(const ch of String(cat||''))h=(h*31+ch.charCodeAt(0))>>>0;return CAT_CORES[h%CAT_CORES.length]}
+const mesAbr=m=>{const[y,mm]=m.split('-').map(Number);return new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'short'}).replace('.','')};
+const mesesAte=(mes,n)=>{const o=[];for(let i=n-1;i>=0;i--)o.push(addMonths(mes+'-01',-i).slice(0,7));return o};
+const FI={rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ des:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+ ret:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>',
+ rel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>'};
+function graficoMeses(meses,serie){ // serie: [{r,d}]
+  const W=330,H=130,max=Math.max(1,...serie.flatMap(x=>[x.r,x.d]));const slot=W/meses.length,bw=Math.min(16,slot/3.2);
+  return `<svg viewBox="0 0 ${W} ${H+22}" role="img" aria-label="Entradas e saídas por mês">
+   <line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="var(--line)"/>
+   ${serie.map((x,i)=>{const cx=i*slot+slot/2,hr=x.r/max*(H-8),hd=x.d/max*(H-8);
+     return `<rect x="${cx-bw-1}" y="${H-hr}" width="${bw}" height="${Math.max(hr,0)}" rx="3" fill="var(--ok)"><title>${mesAbr(meses[i])}: entradas ${brl(x.r)}</title></rect>
+      <rect x="${cx+1}" y="${H-hd}" width="${bw}" height="${Math.max(hd,0)}" rx="3" fill="var(--bad)" opacity=".85"><title>${mesAbr(meses[i])}: saídas ${brl(x.d)}</title></rect>
+      <text x="${cx}" y="${H+16}" text-anchor="middle" class="cl ${meses[i]===finMes?'cur':''}">${mesAbr(meses[i])}</text>`}).join('')}</svg>`}
+function diaLabel(ds){const t=today();if(ds===t)return 'Hoje';if(ds===addDays(t,-1))return 'Ontem';if(ds===addDays(t,1))return 'Amanhã';
+  const d=new Date(ds+'T12:00');return d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')}
+function lancLinha(l){const p=isPago(l),venc=!p&&l.data<today(),tr=l.transf&&finConta==='todas';
+  const cor=tr?'#6b6b6b':catCor(l.cat);const sinal=tr?'↔':l.tipo==='receita'?'+':'−';
+  return `<div class="lx" data-l="${l.id}"><div class="ic" style="background:${cor}">${tr?'↔':esc((l.cat||'?')[0].toUpperCase())}</div>
+   <div class="md"><div class="t">${esc(tr?'Retirada para pessoal':(l.desc||l.cat))}</div><div class="s">${esc(l.cat)}${finConta==='todas'&&!tr?' · '+(l.conta==='empresa'?'Empresa':'Pessoal'):''}</div></div>
+   <div class="rt"><b class="${tr?'':l.tipo==='receita'?'pos':'neg'}">${sinal} ${brl(l.valor)}</b>${p?'':`<span class="pill p-${venc?'vencida':'pendente'}">${l.tipo==='receita'?(venc?'Atrasado':'A receber'):(venc?'Vencida':'A pagar')}</span>`}</div></div>`}
 function vFin(){
-  const sums=monthSums(finMes,finConta);
-  const ls=D.lanc.filter(l=>l.data.slice(0,7)===finMes&&(finConta==='todas'||l.conta===finConta)).sort((a,b)=>b.data.localeCompare(a.data));
-  const pend=ls.filter(l=>!isPago(l)&&!(finConta==='todas'&&l.transf));const pR=sum(pend.filter(l=>l.tipo==='receita'),l=>l.valor),pD=sum(pend.filter(l=>l.tipo==='despesa'),l=>l.valor);
-  const porCat={};ls.filter(l=>isPago(l)&&l.tipo==='despesa'&&!(finConta==='todas'&&l.transf)).forEach(l=>porCat[l.cat]=(porCat[l.cat]||0)+ +l.valor);
-  const cats=Object.entries(porCat).sort((a,b)=>b[1]-a[1]);const max=cats[0]?cats[0][1]:1;
+  const conta=finConta,doMes=l=>l.data.slice(0,7)===finMes&&(conta==='todas'||l.conta===conta);
+  const sums=monthSums(finMes,conta);const all=D.lanc.filter(doMes);
+  const semPar=l=>!(conta==='todas'&&l.transf&&l.tipo==='receita'); // em "Tudo", a retirada aparece uma vez só
+  const conta_=l=>!(conta==='todas'&&l.transf);
+  const pend=all.filter(l=>!isPago(l)&&conta_(l)),pR=sum(pend.filter(l=>l.tipo==='receita'),l=>l.valor),pD=sum(pend.filter(l=>l.tipo==='despesa'),l=>l.valor);
+  const filtros={todos:l=>semPar(l),entradas:l=>isPago(l)&&l.tipo==='receita'&&conta_(l),saidas:l=>isPago(l)&&l.tipo==='despesa'&&conta_(l),pendentes:l=>!isPago(l)&&conta_(l)};
+  const ls=all.filter(filtros[finFiltro]).sort((a,b)=>b.data.localeCompare(a.data)||(isPago(a)-isPago(b)));
+  const grupos=[];ls.forEach(l=>{const g=grupos[grupos.length-1];if(g&&g.d===l.data)g.it.push(l);else grupos.push({d:l.data,it:[l]})});
+  const porCat={};all.filter(l=>isPago(l)&&l.tipo==='despesa'&&conta_(l)).forEach(l=>porCat[l.cat]=(porCat[l.cat]||0)+ +l.valor);
+  const cats=Object.entries(porCat).sort((a,b)=>b[1]-a[1]);const totCat=sum(cats,c=>c[1]);
+  const meses=mesesAte(finMes,6),serie=meses.map(m=>monthSums(m,conta));
+  const mesNm=mesNome(finMes).split(' ')[0].toLowerCase();
   app.innerHTML=`<h2>Finanças</h2>
-  <div class="seg">${[['todas','Tudo'],['empresa','Empresa'],['pessoal','Pessoal']].map(([k,l])=>`<button class="${finConta===k?'on':''}" data-c="${k}">${l}</button>`).join('')}</div>
-  <div class="monthbar"><button data-m="-1" aria-label="Mês anterior">‹</button><b>${mesNome(finMes)}</b><button data-m="1" aria-label="Próximo mês">›</button></div>
-  <div class="stats"><div class="stat"><span>Entrou</span><b class="pos">${brl(sums.r)}</b></div><div class="stat"><span>Saiu</span><b class="neg">${brl(sums.d)}</b></div><div class="stat"><span>Saldo</span><b class="${sums.s>=0?'pos':'neg'}">${brl(sums.s)}</b></div></div>
-  <div class="actions" style="margin:0 0 12px"><button class="btn y" data-n="receita">+ Receita</button><button class="btn" data-n="despesa">− Despesa</button></div>
-  ${pend.length?`<div class="card"><div class="ftit" style="margin:0 0 8px">Previsto até o fim do mês</div><div class="prev"><div>A receber<b class="pos">${brl(pR)}</b></div><div>A pagar<b class="neg">${brl(pD)}</b></div><div>Saldo previsto<b class="${sums.s+pR-pD>=0?'pos':'neg'}">${brl(sums.s+pR-pD)}</b></div></div></div>`:''}
-  <button class="btn l w" data-ret style="margin-bottom:8px">Retirada: empresa → pessoal</button>
-  <button class="btn l w" data-rel style="margin-bottom:12px">Relatório de ${mesNome(finMes).toLowerCase()} em PDF</button>
-  ${cats.length?`<h3>Para onde foi o dinheiro</h3><div class="card">${cats.map(([k,v])=>`<div style="margin:6px 0"><div class="row between" style="font-size:14px"><span>${esc(k)}</span><b style="font-variant-numeric:tabular-nums">${brl(v)}</b></div><div style="height:8px;background:#eee;border-radius:4px;margin-top:4px"><div style="height:100%;width:${(v/max*100).toFixed(1)}%;background:var(--ink);border-radius:4px"></div></div></div>`).join('')}</div>`:''}
-  <h3>Lançamentos</h3>
-  <div class="card list">${ls.length?ls.map(lancItem).join(''):`<div class="empty">Nenhum lançamento neste mês.</div>`}</div>`;
+  <div class="chips" role="tablist">${[['todas','Tudo'],['empresa','Empresa'],['pessoal','Pessoal']].map(([k,l])=>`<button class="${conta===k?'on':''}" data-c="${k}">${l}</button>`).join('')}</div>
+  <div class="fin-hero">
+   <div class="mn"><button data-m="-1" aria-label="Mês anterior">‹</button><b>${mesNome(finMes)}</b><button data-m="1" aria-label="Próximo mês">›</button></div>
+   <div class="lb">Saldo de ${mesNm}</div><div class="big">${brl(sums.s)}</div>
+   <div class="io"><div><span><b class="up" style="display:inline;font-size:14px">↑</b> Entradas</span><b>${brl(sums.r)}</b></div><div><span><b class="dn" style="display:inline;font-size:14px">↓</b> Saídas</span><b>${brl(sums.d)}</b></div></div>
+  </div>
+  <div class="fin-acts"><button data-n="receita"><i>${FI.rec}</i>Receita</button><button data-n="despesa"><i>${FI.des}</i>Despesa</button><button data-ret><i>${FI.ret}</i>Retirada</button><button data-rel><i>${FI.rel}</i>Relatórios</button></div>
+  ${pend.length?`<div class="card"><div class="sec-h" style="margin:0 0 10px"><b>Falta acontecer em ${mesNm}</b><button data-vp>Ver contas</button></div>
+   <div class="prevbox"><div><span>A receber</span><b class="pos">${brl(pR)}</b></div><div><span>A pagar</span><b class="neg">${brl(pD)}</b></div><div><span>Saldo previsto</span><b class="${sums.s+pR-pD>=0?'pos':'neg'}">${brl(sums.s+pR-pD)}</b></div></div></div>`:''}
+  <div class="sec-h"><h3>Últimos 6 meses</h3></div>
+  <div class="card chart">${graficoMeses(meses,serie)}<div class="legend"><span><i style="background:var(--ok)"></i>Entradas</span><span><i style="background:var(--bad)"></i>Saídas</span></div></div>
+  ${cats.length?`<div class="sec-h"><h3>Gastos por categoria</h3></div><div class="card">
+   <div class="stack">${cats.map(([k,v],i)=>`<span style="width:${(v/totCat*100).toFixed(2)}%;background:${RANK_CORES[i%10]}"></span>`).join('')}</div>
+   ${cats.map(([k,v],i)=>`<div class="catrow"><i style="background:${RANK_CORES[i%10]}"></i><div class="nm">${esc(k)}</div><div class="vl">${brl(v)}<small>${(v/totCat*100).toFixed(0)}%</small></div></div>`).join('')}</div>`:''}
+  <div class="sec-h"><h3>Lançamentos</h3></div>
+  <div class="chips">${[['todos','Todos'],['entradas','Entradas'],['saidas','Saídas'],['pendentes','Pendentes']].map(([k,l])=>`<button class="${finFiltro===k?'on':''}" data-ff="${k}">${l}</button>`).join('')}</div>
+  ${grupos.length?grupos.map(g=>`<div class="day">${diaLabel(g.d)}</div><div class="lgroup">${g.it.map(lancLinha).join('')}</div>`).join(''):`<div class="card empty">Nenhum lançamento ${finFiltro==='todos'?'neste mês':'neste filtro'}.<br><br><button class="btn y s" data-n="despesa">Lançar agora</button></div>`}`;
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{finConta=b.dataset.c;vFin()});
+  app.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{finFiltro=b.dataset.ff;vFin()});
   app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[y,m]=finMes.split('-').map(Number);const d=new Date(y,m-1+ +b.dataset.m,1);finMes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');vFin()});
   app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>editLanc({tipo:b.dataset.n}));
   app.querySelector('[data-ret]').onclick=retirada;
-  app.querySelector('[data-rel]').onclick=()=>makeRelatorio(finMes);
+  app.querySelector('[data-rel]').onclick=()=>vRelatorios();
+  const vp=app.querySelector('[data-vp]');vp&&(vp.onclick=()=>{finFiltro='pendentes';vFin();app.querySelector('[data-ff=pendentes]').scrollIntoView({block:'start',behavior:'smooth'})});
   app.querySelectorAll('[data-l]').forEach(el=>el.onclick=()=>editLanc(D.lanc.find(l=>l.id===el.dataset.l)));
+}
+
+// ---------- Relatórios ----------
+let relPer='mes';
+function periodo(per){const m=finMes;if(per==='mes')return{ini:m,fim:m,nome:mesNome(m)};
+  if(per==='tri'){const ini=addMonths(m+'-01',-2).slice(0,7);return{ini,fim:m,nome:`${mesAbr(ini)} a ${mesAbr(m)} de ${m.slice(0,4)}`}}
+  const ini=addMonths(m+'-01',-11).slice(0,7);return{ini,fim:m,nome:`últimos 12 meses`}}
+function dadosRel(per){const P=periodo(per);const inP=ds=>{const k=ds.slice(0,7);return k>=P.ini&&k<=P.fim};
+  const emp=D.lanc.filter(l=>isPago(l)&&l.conta==='empresa'&&inP(l.data));
+  const fat=sum(emp.filter(l=>l.tipo==='receita'&&!l.transf),l=>l.valor),desp=sum(emp.filter(l=>l.tipo==='despesa'&&!l.transf),l=>l.valor),ret=sum(emp.filter(l=>l.tipo==='despesa'&&l.transf),l=>l.valor);
+  const osP=D.os.filter(o=>o.status==='concluida'&&inP(o.data)),orcP=D.orcs.filter(o=>inP(o.data)),apr=orcP.filter(o=>o.status==='aprovado');
+  const serv={};osP.forEach(o=>o.itens.forEach(i=>{const k=(i.desc||'').replace(/\s*\(exemplo\)/,'').trim();if(!k)return;const key=k.toLowerCase();serv[key]=serv[key]||{nome:k,q:0,v:0};serv[key].q+= +i.qtd||1;serv[key].v+=(+i.qtd||1)*(+i.valor||0)}));
+  const topServ=Object.values(serv).sort((a,b)=>b.v-a.v).slice(0,5);
+  const cl={};osP.forEach(o=>{cl[o.clienteId]=cl[o.clienteId]||{n:0,v:0};cl[o.clienteId].n++;cl[o.clienteId].v+=total(o)});
+  const topCli=Object.entries(cl).sort((a,b)=>b[1].v-a[1].v).slice(0,5);
+  const primeira={};[...D.orcs,...D.os].forEach(x=>{if(!primeira[x.clienteId]||x.data<primeira[x.clienteId])primeira[x.clienteId]=x.data});
+  const novos=Object.values(primeira).filter(inP).length;
+  const cats={};emp.filter(l=>l.tipo==='despesa'&&!l.transf).forEach(l=>cats[l.cat]=(cats[l.cat]||0)+ +l.valor);
+  return{P,fat,desp,ret,lucro:fat-desp,osP,orcP,apr,ticket:osP.length?sum(osP,total)/osP.length:0,topServ,topCli,novos,cats:Object.entries(cats).sort((a,b)=>b[1]-a[1])}}
+function vRelatorios(){
+  sheet('Relatórios','<div id="rel-body"></div>',(s)=>{
+    const draw=()=>{const R=dadosRel(relPer);const meses=mesesAte(finMes,12),serie=meses.map(m=>monthSums(m,'empresa'));const totC=sum(R.cats,c=>c[1]);
+      s.querySelector('#rel-body').innerHTML=`<div class="chips">${[['mes','Mês'],['tri','Trimestre'],['ano','12 meses']].map(([k,l])=>`<button class="${relPer===k?'on':''}" data-p="${k}">${l}</button>`).join('')}</div>
+       <p class="hint" style="margin:-4px 0 10px">Empresa · ${esc(R.P.nome)}. Para outro mês, troque o mês na tela de Finanças.</p>
+       <div class="kp">
+        <div><span>Faturamento</span><b class="pos">${brl(R.fat)}</b></div>
+        <div><span>Lucro</span><b class="${R.lucro>=0?'pos':'neg'}">${brl(R.lucro)}</b><small>${R.fat?'margem de '+(R.lucro/R.fat*100).toFixed(0)+'%':'sem faturamento'}</small></div>
+        <div><span>Despesas</span><b class="neg">${brl(R.desp)}</b><small>retiradas: ${brl(R.ret)}</small></div>
+        <div><span>Ticket médio</span><b>${brl(R.ticket)}</b><small>${R.osP.length} serviço(s) concluído(s)</small></div>
+        <div><span>Orçamentos aprovados</span><b>${R.orcP.length?(R.apr.length/R.orcP.length*100).toFixed(0)+'%':'—'}</b><small>${R.apr.length} de ${R.orcP.length} enviados</small></div>
+        <div><span>Clientes novos</span><b>${R.novos}</b><small>${D.clientes.length} no total</small></div>
+       </div>
+       <div class="sec-h"><h3>Empresa mês a mês</h3></div><div class="card chart">${graficoMeses(meses,serie)}<div class="legend"><span><i style="background:var(--ok)"></i>Faturamento</span><span><i style="background:var(--bad)"></i>Despesas</span></div></div>
+       <div class="sec-h"><h3>Serviços que mais faturam</h3></div><div class="card">${R.topServ.length?R.topServ.map((x,i)=>`<div class="rank"><em>${i+1}</em><div class="nm">${esc(x.nome)}<small>${x.q} vez(es)</small></div><b>${brl(x.v)}</b></div>`).join(''):'<div class="hint">Nenhum serviço concluído no período.</div>'}</div>
+       <div class="sec-h"><h3>Melhores clientes</h3></div><div class="card">${R.topCli.length?R.topCli.map(([id,x],i)=>`<div class="rank" data-cli="${id}" style="cursor:pointer"><em>${i+1}</em><div class="nm">${esc(cli(id).nome)}<small>${x.n} serviço(s)</small></div><b>${brl(x.v)}</b></div>`).join(''):'<div class="hint">Nenhum serviço concluído no período.</div>'}</div>
+       ${R.cats.length?`<div class="sec-h"><h3>Despesas da empresa</h3></div><div class="card"><div class="stack">${R.cats.map(([k,v],i)=>`<span style="width:${(v/totC*100).toFixed(2)}%;background:${RANK_CORES[i%10]}"></span>`).join('')}</div>${R.cats.map(([k,v],i)=>`<div class="catrow"><i style="background:${RANK_CORES[i%10]}"></i><div class="nm">${esc(k)}</div><div class="vl">${brl(v)}<small>${(v/totC*100).toFixed(0)}%</small></div></div>`).join('')}</div>`:''}
+       <button class="btn y w" data-pdf style="margin-top:14px">Baixar relatório de ${mesNome(finMes).toLowerCase()} em PDF</button>`;
+      s.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{relPer=b.dataset.p;draw()});
+      s.querySelectorAll('[data-cli]').forEach(el=>el.onclick=()=>perfilCliente(el.dataset.cli));
+      s.querySelector('[data-pdf]').onclick=()=>makeRelatorio(finMes)};
+    draw();
+  });
+}
+
+// ---------- Histórico de clientes ----------
+function infoCliente(id){const os=D.os.filter(o=>o.clienteId===id),orcs=D.orcs.filter(o=>o.clienteId===id);
+  const feitos=os.filter(o=>o.status==='concluida');const pago=sum(feitos.filter(o=>o.pago),total),aberto=sum(feitos.filter(o=>!o.pago),total);
+  const datas=[...os,...orcs].map(x=>x.data).sort();const ult=feitos.map(o=>o.data).sort().pop()||null;
+  return{os,orcs,feitos,pago,aberto,desde:datas[0]||null,ult,dias:ult?Math.round((new Date(today())-new Date(ult))/864e5):null,ticket:feitos.length?sum(feitos,total)/feitos.length:0}}
+const iniciais=n=>String(n||'?').replace(/\(.*?\)/g,'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+function perfilCliente(id){
+  const c=D.clientes.find(x=>x.id===id);if(!c)return;const I=infoCliente(id);
+  const ev=[...I.orcs.map(o=>({t:'orc',d:o.data,o})),...I.os.map(o=>({t:'os',d:o.data,o}))].sort((a,b)=>b.d.localeCompare(a.d));
+  const stOrc={aberto:'Aguardando',aprovado:'Aprovado',recusado:'Recusado'},stOs={agendada:'Agendada',andamento:'Em andamento',concluida:'Concluída'};
+  sheet('Cliente',`<div class="cprof"><div class="av">${esc(iniciais(c.nome))}</div><div style="min-width:0"><div class="nm">${esc(c.nome)}</div><div class="sb">${esc(c.tel||'Sem telefone')}${c.end?'<br>'+esc(c.end):''}</div></div></div>
+   <div class="actions" style="margin:0 0 12px;grid-template-columns:1fr 1fr 1fr"><button class="btn y s" data-wa ${c.tel?'':'disabled'}>WhatsApp</button><button class="btn s" data-orc>Orçamento</button><button class="btn l s" data-ed>Editar</button></div>
+   <div class="kp">
+    <div><span>Total pago</span><b class="pos">${brl(I.pago)}</b>${I.aberto?`<small class="neg">a receber: ${brl(I.aberto)}</small>`:''}</div>
+    <div><span>Serviços feitos</span><b>${I.feitos.length}</b><small>ticket médio ${brl(I.ticket)}</small></div>
+    <div><span>Último serviço</span><b>${I.ult?fdate(I.ult):'—'}</b><small>${I.dias!=null?(I.dias===0?'hoje':'há '+I.dias+' dia(s)'):'nenhum ainda'}</small></div>
+    <div><span>Cliente desde</span><b>${I.desde?fdate(I.desde):'—'}</b><small>${I.orcs.length} orçamento(s)</small></div>
+   </div>
+   ${I.dias!=null&&I.dias>=90?`<div class="card hint" style="background:#fff8db;border-color:#f0dc8a">Faz ${I.dias} dias desde o último serviço. Que tal mandar uma mensagem oferecendo uma revisão?</div>`:''}
+   <label for="cp-obs">Anotações sobre o cliente</label><textarea id="cp-obs" placeholder="Ex.: portão emperra, tem cachorro, prefere atendimento de manhã">${esc(c.obs||'')}</textarea>
+   <div class="sec-h"><h3>Histórico</h3></div>
+   ${ev.length?`<div class="card"><div class="tl">${ev.map(e=>e.t==='orc'?`<div class="ev orc" data-orc="${e.o.id}"><div class="t">Orçamento ${e.o.num} · ${brl(total(e.o))}</div><div class="s">${fdate(e.d)} · ${stOrc[e.o.status]} · ${esc((e.o.itens[0]||{}).desc||'')}</div></div>`
+      :`<div class="ev" data-os="${e.o.id}"><div class="t">OS ${e.o.num} · ${brl(total(e.o))}</div><div class="s">${fdate(e.d)} · ${stOs[e.o.status]}${e.o.status==='concluida'?(e.o.pago?' · pago':' · a receber'):''} · ${esc(e.o.titulo||'')}</div></div>`).join('')}</div></div>`:'<div class="card hint">Nenhum orçamento ou serviço ainda.</div>'}
+   <div id="cp-fotos"></div>`,(s,close)=>{
+    s.querySelector('[data-wa]').onclick=()=>{location.href=waLink(c.tel,`Olá ${c.nome.replace(/\s*\(.*?\)/,'').split(' ')[0]}, aqui é ${D.empresa.resp||''} da ${D.empresa.nome}. `)};
+    s.querySelector('[data-orc]').onclick=()=>{close();editOrc(null,c.id)};
+    s.querySelector('[data-ed]').onclick=()=>{close();editCliente(c,()=>perfilCliente(c.id))};
+    s.querySelector('#cp-obs').onchange=e=>{c.obs=e.target.value;save();toast('Anotação salva')};
+    s.querySelectorAll('[data-orc]').forEach(el=>{if(el.classList.contains('ev'))el.onclick=()=>viewOrc(el.dataset.orc)});
+    s.querySelectorAll('.ev[data-os]').forEach(el=>el.onclick=()=>viewOS(el.dataset.os));
+    const fs=I.os.flatMap(o=>(o.fotos||[]).map(f=>({...f,osId:o.id})));
+    if(fs.length){const box=s.querySelector('#cp-fotos');box.innerHTML='<div class="sec-h"><h3>Fotos dos serviços</h3></div><div class="fotos" id="cp-g"></div>';
+      fs.forEach(f=>getFoto(f.id).then(r=>{if(!r)return;const im=new Image();im.src=r.data;im.alt='Foto '+f.tipo;im.onclick=()=>viewOS(f.osId);box.querySelector('#cp-g').appendChild(im)}))}
+  });
 }
 function editLanc(l){
   const novo=!l||!l.id;l=Object.assign({tipo:'despesa',conta:finConta==='pessoal'?'pessoal':'empresa',desc:'',cat:'',valor:'',data:today()},l||{});
@@ -913,15 +1088,16 @@ function vMais(){
   app.innerHTML=`<h2>Mais</h2>
   <div class="card list">
    <div class="item" data-go="nv"><div class="grow"><div class="t">Conta e nuvem</div><div class="s">${Cloud.user?esc(contaNome(Cloud.user))+' · '+Cloud.label():Cloud.enabled()?'Entre para salvar seus dados na internet':'Em configuração'}</div></div>›</div>
+   <div class="item" data-go="rel"><div class="grow"><div class="t">Relatórios</div><div class="s">Faturamento, lucro, ticket médio, melhores clientes</div></div>›</div>
    <div class="item" data-go="emp"><div class="grow"><div class="t">Minha empresa</div><div class="s">Nome, logo, telefone, CNPJ, PIX, condições</div></div>›</div>
    <div class="item" data-go="cg"><div class="grow"><div class="t">Catálogo de serviços</div><div class="s">${D.catalogo.length} serviço(s) com preço padrão</div></div>›</div>
-   <div class="item" data-go="cli"><div class="grow"><div class="t">Clientes</div><div class="s">${D.clientes.length} cadastrados</div></div>›</div>
+   <div class="item" data-go="cli"><div class="grow"><div class="t">Clientes</div><div class="s">${D.clientes.length} cadastrados · histórico, quem deve, quem sumiu</div></div>›</div>
    <div class="item" data-go="cat"><div class="grow"><div class="t">Categorias</div><div class="s">Receitas e despesas</div></div>›</div>
    <div class="item" data-go="bk"><div class="grow"><div class="t">Backup</div><div class="s">Salvar cópia ou restaurar os dados</div></div>›</div>
    <div class="item" data-go="ex"><div class="grow"><div class="t">Dados de teste</div><div class="s">${temExemplo()?'Exemplos carregados · toque para apagar':'Carregar exemplos para conhecer o app'}</div></div>›</div>
   </div>
 `;
-  app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,cg:vCatalogo,nv:contaNuvem})[el.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,cg:vCatalogo,nv:contaNuvem,rel:vRelatorios})[el.dataset.go]());
 }
 
 function telaExemplo(){
@@ -957,10 +1133,14 @@ function editEmpresa(){
   });
 }
 function vClientes(){
-  const s=sheet('Clientes',`<input id="c-busca" placeholder="Buscar cliente…" style="margin-bottom:10px"><button class="btn y w" id="c-new" style="margin-bottom:10px">+ Novo cliente</button><div class="card list" id="c-list"></div>`,(s)=>{
-    const draw=()=>{const b=s.querySelector('#c-busca').value.toLowerCase();const l=D.clientes.filter(c=>c.nome.toLowerCase().includes(b)).sort((a,b)=>a.nome.localeCompare(b.nome));
-      s.querySelector('#c-list').innerHTML=l.length?l.map(c=>{const n=D.os.filter(o=>o.clienteId===c.id).length;return `<div class="item" data-c="${c.id}"><div class="grow"><div class="t">${esc(c.nome)}</div><div class="s">${esc(c.tel||'sem telefone')} · ${n} serviço(s)</div></div>›</div>`}).join(''):'<div class="empty">Nenhum cliente encontrado.</div>';
-      s.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>editCliente(D.clientes.find(c=>c.id===el.dataset.c),draw))};
+  const s=sheet('Clientes',`<input id="c-busca" placeholder="Buscar por nome ou telefone…" style="margin-bottom:10px"><div class="chips"><button data-o="nome" class="on">A-Z</button><button data-o="valor">Quem mais gastou</button><button data-o="devendo">Devendo</button><button data-o="sumidos">Sumidos 90+ dias</button></div><button class="btn y w" id="c-new" style="margin-bottom:10px">+ Novo cliente</button><div class="card list" id="c-list"></div>`,(s)=>{
+    let ord='nome';
+    const draw=()=>{const b=s.querySelector('#c-busca').value.toLowerCase();let l=D.clientes.filter(c=>c.nome.toLowerCase().includes(b)||(c.tel||'').includes(b)).map(c=>({c,I:infoCliente(c.id)}));
+      if(ord==='valor')l.sort((a,b)=>b.I.pago-a.I.pago);else if(ord==='sumidos')l=l.filter(x=>x.I.dias!=null&&x.I.dias>=90).sort((a,b)=>b.I.dias-a.I.dias);else if(ord==='devendo')l=l.filter(x=>x.I.aberto>0).sort((a,b)=>b.I.aberto-a.I.aberto);else l.sort((a,b)=>a.c.nome.localeCompare(b.c.nome));
+      s.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('on',x.dataset.o===ord));
+      s.querySelector('#c-list').innerHTML=l.length?l.map(({c,I})=>`<div class="item cl-it" data-c="${c.id}"><div class="av">${esc(iniciais(c.nome))}</div><div class="grow"><div class="t">${esc(c.nome)}</div><div class="s">${I.feitos.length} serviço(s)${I.ult?' · último em '+fdate(I.ult):''}</div></div><div><div class="v">${brl(I.pago)}</div>${I.aberto?`<div style="text-align:right"><span class="pill p-vencida">deve ${brl(I.aberto)}</span></div>`:''}</div></div>`).join(''):`<div class="empty">${ord==='sumidos'?'Nenhum cliente sem serviço há mais de 90 dias.':ord==='devendo'?'Ninguém devendo. 👍':'Nenhum cliente encontrado.'}</div>`;
+      s.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>perfilCliente(el.dataset.c))};
+    s.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{ord=x.dataset.o;draw()});
     s.querySelector('#c-busca').oninput=draw;s.querySelector('#c-new').onclick=()=>editCliente(null,draw);draw();
   });
 }
