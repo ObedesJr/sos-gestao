@@ -720,31 +720,37 @@ function periodo(per){const m=finMes;if(per==='mes')return{ini:m,fim:m,nome:mesN
 function dadosRel(per){const P=periodo(per);const inP=ds=>{const k=ds.slice(0,7);return k>=P.ini&&k<=P.fim};
   const emp=D.lanc.filter(l=>isPago(l)&&l.conta==='empresa'&&inP(l.data));
   const fat=sum(emp.filter(l=>l.tipo==='receita'&&!l.transf),l=>l.valor),desp=sum(emp.filter(l=>l.tipo==='despesa'&&!l.transf),l=>l.valor),ret=sum(emp.filter(l=>l.tipo==='despesa'&&l.transf),l=>l.valor);
-  const osP=D.os.filter(o=>o.status==='concluida'&&inP(o.data)),orcP=D.orcs.filter(o=>inP(o.data)),apr=orcP.filter(o=>o.status==='aprovado');
-  const serv={};osP.forEach(o=>o.itens.forEach(i=>{const k=(i.desc||'').replace(/\s*\(exemplo\)/,'').trim();if(!k)return;const key=k.toLowerCase();serv[key]=serv[key]||{nome:k,q:0,v:0};serv[key].q+= +i.qtd||1;serv[key].v+=(+i.qtd||1)*(+i.valor||0)}));
+  const orcP=D.orcs.filter(o=>inP(o.data)),apr=orcP.filter(o=>o.status==='aprovado');
+  // tudo parte do dinheiro que entrou na empresa no período (mesma base do faturamento)
+  const rec=emp.filter(l=>l.tipo==='receita'&&!l.transf);
+  const limpa=t=>String(t||'').replace(/\s*\(exemplo\)/,'').replace(/^OS \S+ · /,'').trim();
+  const serv={},cl={};const add=(nome,q,v)=>{const k=limpa(nome);if(!k)return;const key=k.toLowerCase();serv[key]=serv[key]||{nome:k,q:0,v:0};serv[key].q+=q;serv[key].v+=v};
+  rec.forEach(l=>{const o=l.osId&&D.os.find(x=>x.id===l.osId);
+    if(o&&o.itens.length){const sub=subtotal(o.itens)||1;o.itens.forEach(i=>add(i.desc,+i.qtd||1,(+i.qtd||1)*(+i.valor||0)*(+l.valor/sub)));
+      cl[o.clienteId]=cl[o.clienteId]||{n:0,v:0};cl[o.clienteId].n++;cl[o.clienteId].v+= +l.valor}
+    else add(l.desc||l.cat,1,+l.valor)});
   const topServ=Object.values(serv).sort((a,b)=>b.v-a.v).slice(0,5);
-  const cl={};osP.forEach(o=>{cl[o.clienteId]=cl[o.clienteId]||{n:0,v:0};cl[o.clienteId].n++;cl[o.clienteId].v+=total(o)});
   const topCli=Object.entries(cl).sort((a,b)=>b[1].v-a[1].v).slice(0,5);
   const primeira={};[...D.orcs,...D.os].forEach(x=>{if(!primeira[x.clienteId]||x.data<primeira[x.clienteId])primeira[x.clienteId]=x.data});
   const novos=Object.values(primeira).filter(inP).length;
   const cats={};emp.filter(l=>l.tipo==='despesa'&&!l.transf).forEach(l=>cats[l.cat]=(cats[l.cat]||0)+ +l.valor);
-  return{P,fat,desp,ret,lucro:fat-desp,osP,orcP,apr,ticket:osP.length?sum(osP,total)/osP.length:0,topServ,topCli,novos,cats:Object.entries(cats).sort((a,b)=>b[1]-a[1])}}
+  return{P,fat,desp,ret,lucro:fat-desp,nRec:rec.length,orcP,apr,ticket:rec.length?fat/rec.length:0,topServ,topCli,novos,cats:Object.entries(cats).sort((a,b)=>b[1]-a[1])}}
 function vRelatorios(){
   sheet('Relatórios','<div id="rel-body"></div>',(s)=>{
-    const draw=()=>{const R=dadosRel(relPer);const meses=mesesAte(finMes,12),serie=meses.map(m=>monthSums(m,'empresa'));const totC=sum(R.cats,c=>c[1]);
+    const draw=()=>{const R=dadosRel(relPer);const meses=mesesAte(finMes,12),serie=meses.map(m=>{const ls=D.lanc.filter(l=>isPago(l)&&l.conta==='empresa'&&!l.transf&&l.data.slice(0,7)===m);return{r:sum(ls.filter(l=>l.tipo==='receita'),l=>l.valor),d:sum(ls.filter(l=>l.tipo==='despesa'),l=>l.valor)}});const totC=sum(R.cats,c=>c[1]);
       s.querySelector('#rel-body').innerHTML=`<div class="chips">${[['mes','Mês'],['tri','Trimestre'],['ano','12 meses']].map(([k,l])=>`<button class="${relPer===k?'on':''}" data-p="${k}">${l}</button>`).join('')}</div>
        <p class="hint" style="margin:-4px 0 10px">Empresa · ${esc(R.P.nome)}. Para outro mês, troque o mês na tela de Finanças.</p>
        <div class="kp">
         <div><span>Faturamento</span><b class="pos">${brl(R.fat)}</b></div>
         <div><span>Lucro</span><b class="${R.lucro>=0?'pos':'neg'}">${brl(R.lucro)}</b><small>${R.fat?'margem de '+(R.lucro/R.fat*100).toFixed(0)+'%':'sem faturamento'}</small></div>
         <div><span>Despesas</span><b class="neg">${brl(R.desp)}</b><small>retiradas: ${brl(R.ret)}</small></div>
-        <div><span>Ticket médio</span><b>${brl(R.ticket)}</b><small>${R.osP.length} serviço(s) concluído(s)</small></div>
+        <div><span>Ticket médio</span><b>${brl(R.ticket)}</b><small>${R.nRec} recebimento(s)</small></div>
         <div><span>Orçamentos aprovados</span><b>${R.orcP.length?(R.apr.length/R.orcP.length*100).toFixed(0)+'%':'—'}</b><small>${R.apr.length} de ${R.orcP.length} enviados</small></div>
         <div><span>Clientes novos</span><b>${R.novos}</b><small>${D.clientes.length} no total</small></div>
        </div>
-       <div class="sec-h"><h3>Empresa mês a mês</h3></div><div class="card chart">${graficoMeses(meses,serie)}<div class="legend"><span><i style="background:var(--ok)"></i>Faturamento</span><span><i style="background:var(--bad)"></i>Despesas</span></div></div>
-       <div class="sec-h"><h3>Serviços que mais faturam</h3></div><div class="card">${R.topServ.length?R.topServ.map((x,i)=>`<div class="rank"><em>${i+1}</em><div class="nm">${esc(x.nome)}<small>${x.q} vez(es)</small></div><b>${brl(x.v)}</b></div>`).join(''):'<div class="hint">Nenhum serviço concluído no período.</div>'}</div>
-       <div class="sec-h"><h3>Melhores clientes</h3></div><div class="card">${R.topCli.length?R.topCli.map(([id,x],i)=>`<div class="rank" data-cli="${id}" style="cursor:pointer"><em>${i+1}</em><div class="nm">${esc(cli(id).nome)}<small>${x.n} serviço(s)</small></div><b>${brl(x.v)}</b></div>`).join(''):'<div class="hint">Nenhum serviço concluído no período.</div>'}</div>
+       <div class="sec-h"><h3>Empresa mês a mês</h3></div><p class="hint" style="margin:-4px 0 8px">Retiradas para o pessoal não entram como despesa.</p><div class="card chart">${graficoMeses(meses,serie)}<div class="legend"><span><i style="background:var(--ok)"></i>Faturamento</span><span><i style="background:var(--bad)"></i>Despesas</span></div></div>
+       <div class="sec-h"><h3>Serviços que mais faturam</h3></div><div class="card">${R.topServ.length?R.topServ.map((x,i)=>`<div class="rank"><em>${i+1}</em><div class="nm">${esc(x.nome)}<small>${x.q} vez(es)</small></div><b>${brl(x.v)}</b></div>`).join(''):'<div class="hint">Nenhum recebimento no período.</div>'}</div>
+       <div class="sec-h"><h3>Melhores clientes</h3></div><div class="card">${R.topCli.length?R.topCli.map(([id,x],i)=>`<div class="rank" data-cli="${id}" style="cursor:pointer"><em>${i+1}</em><div class="nm">${esc(cli(id).nome)}<small>${x.n} pagamento(s)</small></div><b>${brl(x.v)}</b></div>`).join(''):'<div class="hint">Nenhum recebimento de ordem de serviço no período.</div>'}</div>
        ${R.cats.length?`<div class="sec-h"><h3>Despesas da empresa</h3></div><div class="card"><div class="stack">${R.cats.map(([k,v],i)=>`<span style="width:${(v/totC*100).toFixed(2)}%;background:${RANK_CORES[i%10]}"></span>`).join('')}</div>${R.cats.map(([k,v],i)=>`<div class="catrow"><i style="background:${RANK_CORES[i%10]}"></i><div class="nm">${esc(k)}</div><div class="vl">${brl(v)}<small>${(v/totC*100).toFixed(0)}%</small></div></div>`).join('')}</div>`:''}
        <button class="btn y w" data-pdf style="margin-top:14px">Baixar relatório de ${mesNome(finMes).toLowerCase()} em PDF</button>`;
       s.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{relPer=b.dataset.p;draw()});
