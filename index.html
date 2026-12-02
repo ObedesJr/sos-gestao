@@ -302,6 +302,13 @@ details.tip ol{margin:0;padding:0 16px 14px 34px;font-size:14px;line-height:1.5;
 .sec-li .ic{width:38px;height:38px;border-radius:12px;background:#e6f4ec;color:var(--ok);display:grid;place-items:center;flex:none}
 .sec-li .ic svg{width:20px;height:20px}
 .sec-li b{display:block;font-size:15px}.sec-li span{font-size:13.5px;color:var(--mut);line-height:1.45}
+.pol h4{font-size:15px;margin:18px 0 6px}
+.pol p,.pol li{font-size:14px;line-height:1.6;color:#3d3a33}
+.pol ul{padding-left:20px;margin:4px 0;display:grid;gap:3px}
+.pol .upd{font-size:12px;color:var(--mut)}
+.aceite{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--ink);margin:10px 0 2px;text-transform:none;letter-spacing:0;font-weight:500}
+.aceite input{width:20px;height:20px;flex:none;margin-top:1px}
+.aceite button{background:none;border:0;padding:0;font:inherit;color:var(--info);text-decoration:underline;cursor:pointer}
 @media (max-width:420px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -1112,6 +1119,40 @@ function vEmergencia(){
     s.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{D.empresa.contatosEmg.splice(+b.dataset.rm,1);save();close();vEmergencia()});
   });
 }
+const POL_VERSAO='2 de dezembro de 2026';
+const RESP_APP='Obedes Junior';
+const POLITICA=[
+ ['1. Quem somos',`O SOS Gestão é um aplicativo de gestão para prestadores de serviço, desenvolvido e mantido por ${RESP_APP}, que é o controlador dos dados da sua conta, nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018, LGPD).`],
+ ['2. Quais dados tratamos',['<b>Dados da conta:</b> e-mail ou número de celular e senha (a senha é guardada de forma cifrada e ninguém consegue lê-la).','<b>Dados da sua empresa:</b> nome, logo, telefone, CNPJ ou CPF, endereço e chave PIX que você cadastrar.','<b>Dados de trabalho:</b> orçamentos, ordens de serviço, fotos dos serviços, lançamentos financeiros, catálogo e anotações.','<b>Dados dos seus clientes:</b> nome, telefone, endereço e documento que você cadastrar.']],
+ ['3. Para que usamos',['Permitir o login e manter seus dados salvos e sincronizados entre aparelhos.','Gerar orçamentos, ordens de serviço, relatórios e imagens que você pedir.','Dar suporte quando você solicitar.','Não usamos seus dados para publicidade, não os vendemos e não os usamos para outros fins.']],
+ ['4. Base legal',`Tratamos os dados para executar o contrato de uso do aplicativo com você (art. 7º, V da LGPD) e para cumprir obrigações legais quando houver (art. 7º, II). Quando você aceita esta política ao criar a conta, também registramos o seu consentimento (art. 7º, I).`],
+ ['5. Dados dos seus clientes',`Em relação aos dados dos seus clientes, você é o controlador e o SOS Gestão atua como operador, tratando esses dados apenas para as funções do aplicativo e segundo as suas instruções. Cabe a você informar seus clientes e ter base legal para cadastrá-los. Peça autorização antes de publicar fotos de serviços e evite imagens que mostrem pessoas, documentos ou o número da casa.`],
+ ['6. Com quem compartilhamos',['<b>Supabase:</b> serviço de banco de dados e armazenamento onde ficam os dados e as fotos da sua conta.','<b>GitHub Pages:</b> serviço que hospeda o site do aplicativo (não recebe seus dados de trabalho).','Esses fornecedores podem armazenar dados em servidores fora do Brasil, com garantias de segurança compatíveis com a LGPD (art. 33).','Fora isso, só compartilhamos dados se a lei ou uma autoridade exigir.']],
+ ['7. Segurança',`Usamos conexão criptografada (HTTPS), senha individual, regras no servidor que impedem uma conta de acessar dados de outra, armazenamento privado das fotos, verificação dos dados que entram no aplicativo e remoção dos dados do aparelho ao sair da conta. Nenhum sistema é 100% invulnerável; se ocorrer um incidente que traga risco relevante, avisaremos você e a ANPD, como manda a lei.`],
+ ['8. Por quanto tempo guardamos',`Guardamos os dados enquanto sua conta existir. Se você pedir a exclusão, os dados da conta, o histórico e as fotos são apagados, exceto o que a lei obrigar a manter.`],
+ ['9. Seus direitos (art. 18 da LGPD)',['Confirmar se tratamos seus dados e acessá-los.','Corrigir dados incompletos ou desatualizados (você mesmo pode fazer no aplicativo).','Levar seus dados para outro serviço: use Mais → Backup para baixar tudo em um arquivo.','Pedir a exclusão da conta e dos dados.','Revogar o consentimento e saber com quem os dados são compartilhados.']],
+ ['10. Dados no seu celular',`Para funcionar sem internet, o aplicativo guarda uma cópia dos seus dados e da sessão de login no próprio navegador do celular. Não usamos cookies de rastreamento nem ferramentas de publicidade. Ao sair da conta, essa cópia é apagada.`],
+ ['11. Contato',`Para exercer seus direitos ou tirar dúvidas sobre privacidade, fale com ${RESP_APP}, responsável pelo tratamento de dados do SOS Gestão, pelo mesmo canal de suporte informado na contratação. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).`],
+ ['12. Alterações',`Esta política pode ser atualizada. Quando houver mudança importante, avisaremos no aplicativo.`]];
+function vPolitica(){
+  sheet('Política de Privacidade',`<div class="pol"><p class="upd">Última atualização: ${POL_VERSAO} · Lei nº 13.709/2018 (LGPD)</p>
+   ${POLITICA.map(([t,c])=>`<h4>${t}</h4>${Array.isArray(c)?`<ul>${c.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p>${c}</p>`}`).join('')}
+   ${Cloud.user?`<div class="card" style="margin-top:18px"><b>Seus dados</b><p class="hint" style="margin:6px 0 10px">Baixe uma cópia de tudo ou peça a exclusão da sua conta.</p>
+     <div class="actions" style="margin:0"><button class="btn l s" data-bk>Baixar meus dados</button><button class="btn l s" data-exc style="color:var(--bad);border-color:var(--bad)">Excluir minha conta</button></div><div id="pol-msg"></div></div>`:''}</div>`,(s,close)=>{
+    const bk=s.querySelector('[data-bk]');bk&&(bk.onclick=()=>{close();backup()});
+    const ex=s.querySelector('[data-exc]');ex&&(ex.onclick=()=>{const box=s.querySelector('#pol-msg');
+      askConfirm(box,'Excluir sua conta e TODOS os dados (clientes, orçamentos, serviços, finanças e fotos)? Isso não pode ser desfeito.',async()=>{
+        box.innerHTML='<p class="hint">Excluindo…</p>';
+        try{const uidAtual=Cloud.user.id;
+          const t=await Cloud.sb.rpc('sos_excluir_minha_conta',{confirmar:false});if(t.error)throw t.error; // só confirma que a exclusão é possível; nada é apagado aqui
+          const fotos=D.os.flatMap(o=>(o.fotos||[]).map(f=>`${uidAtual}/${f.id}.jpg`));
+          if(fotos.length)await Cloud.sb.storage.from('sos-fotos').remove(fotos);
+          const {error}=await Cloud.sb.rpc('sos_excluir_minha_conta',{confirmar:true});if(error)throw error;
+          await Cloud.sb.auth.signOut().catch(()=>{});Cloud.user=null;await limparAparelho();Cloud.status('off');close();render();showLogin();toast('Conta e dados excluídos');
+        }catch(e){console.error(e);box.innerHTML='<div class="confirm">Não foi possível excluir automaticamente. Peça a exclusão pelo canal de suporte e ela será feita manualmente.</div>'}});
+      box.querySelector('[data-y]').textContent='Sim, excluir tudo'});
+  });
+}
 function vSeguranca(){
   const L=[['lock','Conexão criptografada','Tudo o que sai do seu celular para a nuvem viaja protegido (HTTPS), como em aplicativos de banco.'],
    ['shield','Cada conta só vê os próprios dados','O servidor confere quem está logado antes de entregar qualquer informação. Uma conta não consegue ler, alterar nem apagar dados ou fotos de outra.'],
@@ -1121,7 +1162,8 @@ function vSeguranca(){
    ['bug','Proteção contra arquivos maliciosos','Tudo que entra no app, inclusive arquivos de backup, é verificado antes de aparecer na tela.']];
   sheet('Segurança e privacidade',`<div class="card" style="padding-top:4px;padding-bottom:4px">${L.map(([ic,t,d])=>`<div class="sec-li"><div class="ic">${SV[ic]}</div><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
    <div class="sec-h"><h3>Privacidade (LGPD)</h3></div>
-   <div class="card hint" style="line-height:1.55">Os dados que você cadastra, inclusive os dos seus clientes, são usados só para o funcionamento do app: orçamentos, serviços, finanças e relatórios. Não são vendidos nem usados para outros fins.<br><br>Peça autorização ao cliente antes de usar fotos do serviço em redes sociais, e evite fotos que mostrem pessoas, documentos ou o número da casa.<br><br>Para corrigir ou excluir sua conta e todos os dados, fale com o suporte do app.</div>`);
+   <div class="card hint" style="line-height:1.55">Os dados que você cadastra, inclusive os dos seus clientes, são usados só para o funcionamento do app: orçamentos, serviços, finanças e relatórios. Não são vendidos nem usados para outros fins.<br><br>Você pode baixar uma cópia de tudo ou pedir a exclusão da sua conta a qualquer momento.</div>
+   <button class="btn y w" data-pol style="margin-top:6px">Ler a Política de Privacidade completa</button>`,(s)=>{s.querySelector('[data-pol]').onclick=vPolitica});
 }
 
 // ---------- Catálogo de serviços ----------
@@ -1223,6 +1265,7 @@ function vMais(){
   <div class="card list">
    <div class="item" data-go="nv"><div class="grow"><div class="t">Conta e nuvem</div><div class="s">${Cloud.user?esc(contaNome(Cloud.user))+' · '+Cloud.label():Cloud.enabled()?'Entre para salvar seus dados na internet':'Em configuração'}</div></div>›</div>
    <div class="item" data-go="emg"><div class="grow"><div class="t" style="color:#c2372b">Emergência</div><div class="s">Polícia, SAMU, Bombeiros, Defesa Civil e o que fazer</div></div>›</div>
+   <div class="item" data-go="pol"><div class="grow"><div class="t">Política de Privacidade (LGPD)</div><div class="s">Seus direitos, baixar seus dados, excluir a conta</div></div>›</div>
    <div class="item" data-go="seg"><div class="grow"><div class="t">Segurança e privacidade</div><div class="s">Como seus dados e os dos clientes são protegidos</div></div>›</div>
    <div class="item" data-go="rel"><div class="grow"><div class="t">Relatórios</div><div class="s">Faturamento, lucro, ticket médio, melhores clientes</div></div>›</div>
    <div class="item" data-go="emp"><div class="grow"><div class="t">Minha empresa</div><div class="s">Nome, logo, telefone, CNPJ, PIX, condições</div></div>›</div>
@@ -1233,7 +1276,7 @@ function vMais(){
    <div class="item" data-go="ex"><div class="grow"><div class="t">Dados de teste</div><div class="s">${temExemplo()?'Exemplos carregados · toque para apagar':'Carregar exemplos para conhecer o app'}</div></div>›</div>
   </div>
 `;
-  app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,cg:vCatalogo,nv:contaNuvem,rel:vRelatorios,emg:vEmergencia,seg:vSeguranca})[el.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,cg:vCatalogo,nv:contaNuvem,rel:vRelatorios,emg:vEmergencia,seg:vSeguranca,pol:vPolitica})[el.dataset.go]());
 }
 
 function telaExemplo(){
@@ -1431,9 +1474,10 @@ function loginInicio(){
    <button class="lg-btn" data-m="cel">${IC.cel}Entrar com celular e senha</button>
    <button class="lg-btn" data-m="mail">${IC.mail}Entrar com e-mail e senha</button>
    <div class="seals">${SELOS.map(([ic,t])=>`<span class="seal">${SV[ic]}${t}</span>`).join('')}</div>
-   <button class="lg-link" data-m="seg" style="margin-top:2px">Como protegemos seus dados</button></div>`;
+   <div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap"><button class="lg-link" data-m="seg" style="margin-top:2px">Como protegemos seus dados</button><button class="lg-link" data-m="pol" style="margin-top:2px">Política de Privacidade</button></div></div>`;
   el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
     if(m==='seg'){vSeguranca();return}
+    if(m==='pol'){vPolitica();return}
     if(m==='apple'){Cloud.sb.auth.signInWithOAuth({provider:'apple',options:{redirectTo:location.origin+location.pathname}}).then(({error})=>{if(error)toast(erroAuth(error))});return}
     loginForm(m,'entrar')});
 }
@@ -1445,6 +1489,7 @@ function loginForm(tipo,modo){
     ${cel?`<label for="lg-id">Celular com DDD</label><input id="lg-id" inputmode="tel" autocomplete="tel-national" placeholder="(17) 99999-9999">`
          :`<label for="lg-id">E-mail</label><input id="lg-id" type="email" inputmode="email" autocomplete="email" placeholder="seuemail@exemplo.com">`}
     <label for="lg-pw">Senha</label><div class="lg-pass"><input id="lg-pw" type="password" autocomplete="${novo?'new-password':'current-password'}" placeholder="${novo?'Pelo menos 8 caracteres':''}"><button type="button" data-eye>Mostrar</button></div>
+    ${novo?`<label class="aceite"><input type="checkbox" id="lg-ac"><span>Li e aceito a <button type="button" data-pol>Política de Privacidade</button>, conforme a LGPD.</span></label>`:''}
     <div class="lg-msg" id="lg-msg" role="status" style="margin-top:8px"></div>
     <button class="lg-btn main" type="submit">${novo?'Criar conta':'Entrar'}</button>
    </form>
@@ -1454,16 +1499,19 @@ function loginForm(tipo,modo){
   if(cel)id.oninput=()=>{const d=onlyDigits(id.value).slice(0,11);id.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d};
   el.querySelector('[data-eye]').onclick=e=>{const v=pw.type==='password';pw.type=v?'text':'password';e.target.textContent=v?'Ocultar':'Mostrar'};
   el.querySelector('[data-back]').onclick=loginInicio;
+  const pl=el.querySelector('[data-pol]');pl&&(pl.onclick=vPolitica);
+  const ac=el.querySelector('#lg-ac');ac&&(ac.onchange=()=>{if(ac.checked)msg('')});
   el.querySelector('[data-mode]').onclick=()=>loginForm(tipo,novo?'entrar':'criar');
   const fg=el.querySelector('[data-forgot]');fg&&(fg.onclick=async()=>{const e=id.value.trim();if(!e){msg('Digite seu e-mail acima e toque de novo em "Esqueci a senha".');return}
     const {error}=await Cloud.sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});msg(error?erroAuth(error):'Enviamos um link para '+e+' para criar uma nova senha.',!error)});
   el.querySelector('#lg-f').onsubmit=async ev=>{ev.preventDefault();
     const email=cel?telEmail(id.value):id.value.trim();
     if(!email||(!cel&&!/^\S+@\S+\.\S+$/.test(email))){msg(cel?'Digite o celular com DDD, por exemplo (17) 99999-9999.':'Digite um e-mail válido.');id.focus();return}
+    if(novo&&!el.querySelector('#lg-ac').checked){msg('Para criar a conta, aceite a Política de Privacidade.');return}
     if(pw.value.length<(novo?8:6)){msg(novo?'Crie uma senha com pelo menos 8 caracteres.':'A senha precisa ter pelo menos 6 caracteres.');pw.focus();return}
     const btn=el.querySelector('[type=submit]');btn.disabled=true;msg(novo?'Criando conta…':'Entrando…',true);
     try{
-      if(novo){const {data,error}=await Cloud.sb.auth.signUp({email,password:pw.value,options:{emailRedirectTo:location.origin+location.pathname,data:cel?{celular:onlyDigits(id.value)}:{}}});
+      if(novo){const {data,error}=await Cloud.sb.auth.signUp({email,password:pw.value,options:{emailRedirectTo:location.origin+location.pathname,data:Object.assign({politica_aceita_em:new Date().toISOString(),politica_versao:POL_VERSAO},cel?{celular:onlyDigits(id.value)}:{})}});
         if(error){msg(erroAuth(error).replace('Este e-mail',cel?'Este celular':'Este e-mail'));return}
         if(!data.session){msg('Conta criada! Enviamos um link para '+email+'. Abra o e-mail, toque no link e depois volte aqui para entrar.',true);return}}
       else{const {error}=await Cloud.sb.auth.signInWithPassword({email,password:pw.value});
