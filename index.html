@@ -145,6 +145,8 @@ textarea{min-height:70px;resize:vertical}
 <div id="pdfhost"></div>
 <!-- html2pdf.js 0.10.1 (MIT) -->
 <script src="html2pdf.bundle.min.js"></script>
+<!-- supabase-js 2.119.0 (MIT) -->
+<script src="supabase.js"></script>
 
 <script>
 // ---------- dados ----------
@@ -164,7 +166,7 @@ const blank=()=>({
 let D;
 try{D=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){D=blank()}
 D=Object.assign(blank(),D);
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Não consegui salvar no aparelho. Faça um backup.')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Não consegui salvar no aparelho. Faça um backup.')}Cloud.touch()}
 
 const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const fdate=s=>s?s.split('-').reverse().join('/'):'';
@@ -209,7 +211,7 @@ function renderNav(){
 }
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;render();window.scrollTo(0,0)}});
 function header(){
-  const e=D.empresa;$('#hname').textContent=e.nome||'Minha empresa';$('#hsub').textContent=(e.resp?e.resp+' · ':'')+'Gestão';
+  const e=D.empresa;$('#hname').textContent=e.nome||'Minha empresa';$('#hsub').textContent=(e.resp?e.resp+' · ':'')+Cloud.label();
   $('#hlogo').innerHTML=e.logo?`<img src="${e.logo}" alt="">`:'SOS';
 }
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
@@ -468,23 +470,24 @@ function viewOS(id){
     q('[data-wa]').onclick=()=>{location.href=waLink(c.tel,`Olá ${c.nome.split(' ')[0]}, aqui é ${D.empresa.resp||''} da ${D.empresa.nome}. `)};
     q('[data-done]')&&(q('[data-done]').onclick=()=>{o.status='concluida';o.pago=true;syncReceitaOS(o);save();close();render();toast(brl(total(o))+' lançado na empresa')});
     q('[data-pay]')&&(q('[data-pay]').onclick=()=>{o.pago=true;syncReceitaOS(o);save();close();render();toast('Recebimento lançado')});
-    q('[data-del]').onclick=()=>askConfirm(s.firstElementChild,'Excluir a OS '+o.num+' e o recebimento ligado a ela?',()=>{(o.fotos||[]).forEach(f=>FDB.del(f.id).catch(()=>{}));D.os=D.os.filter(x=>x!==o);D.lanc=D.lanc.filter(l=>l.osId!==o.id);save();close();render();toast('OS excluída')});
+    q('[data-del]').onclick=()=>askConfirm(s.firstElementChild,'Excluir a OS '+o.num+' e o recebimento ligado a ela?',()=>{(o.fotos||[]).forEach(f=>{FDB.del(f.id).catch(()=>{});Cloud.apagarFoto(f.id)});D.os=D.os.filter(x=>x!==o);D.lanc=D.lanc.filter(l=>l.osId!==o.id);save();close();render();toast('OS excluída')});
   });
 }
 
+async function getFoto(id){return (await FDB.get(id).catch(()=>null))||(await Cloud.fotoRemota(id).catch(()=>null))}
 async function fotoThumbs(o,tipo,box,refresh){
   const list=(o.fotos||[]).filter(f=>f.tipo===tipo);box.innerHTML='';
   if(!list.length){box.innerHTML='<div class="hint" style="grid-column:1/-1">Nenhuma foto ainda.</div>';return}
-  for(const f of list){const r=await FDB.get(f.id).catch(()=>null);if(!r)continue;const im=new Image();im.src=r.data;im.alt='Foto '+tipo;im.onclick=()=>verFoto(o,f,r.data,refresh);box.appendChild(im)}
+  for(const f of list){const r=await getFoto(f.id);if(!r)continue;const im=new Image();im.src=r.data;im.alt='Foto '+tipo;im.onclick=()=>verFoto(o,f,r.data,refresh);box.appendChild(im)}
 }
 function verFoto(o,f,src,refresh){
   sheet('Foto '+(f.tipo==='antes'?'de antes':'de depois'),`<img src="${src}" alt="" style="width:100%;border-radius:12px;display:block">
    <div class="actions"><button class="btn l" data-sh>Compartilhar</button><button class="btn l" data-del style="color:var(--bad);border-color:var(--bad)">Excluir foto</button></div>`,(s,close)=>{
     s.querySelector('[data-sh]').onclick=async()=>{const b=await (await fetch(src)).blob();shareOrSave(b,cleanName(`Foto ${f.tipo} OS ${o.num}`)+'.jpg','image/jpeg')};
-    s.querySelector('[data-del]').onclick=()=>askConfirm(s.firstElementChild,'Excluir esta foto?',async()=>{o.fotos=o.fotos.filter(x=>x!==f);save();await FDB.del(f.id).catch(()=>{});close();refresh();toast('Foto excluída')});
+    s.querySelector('[data-del]').onclick=()=>askConfirm(s.firstElementChild,'Excluir esta foto?',async()=>{o.fotos=o.fotos.filter(x=>x!==f);save();await FDB.del(f.id).catch(()=>{});Cloud.apagarFoto(f.id);close();refresh();toast('Foto excluída')});
   });
 }
-async function fotosDaOS(o){const out=[];for(const f of (o.fotos||[])){const r=await FDB.get(f.id).catch(()=>null);if(r)out.push({tipo:f.tipo,data:r.data})}return out}
+async function fotosDaOS(o){const out=[];for(const f of (o.fotos||[])){const r=await getFoto(f.id);if(r)out.push({tipo:f.tipo,data:r.data})}return out}
 async function montarPost(o){
   const fs=await fotosDaOS(o);const a=fs.find(f=>f.tipo==='antes'),d=fs.find(f=>f.tipo==='depois');
   if(!a||!d){toast('Adicione pelo menos uma foto de antes e uma de depois');return}
@@ -682,6 +685,7 @@ function apagarExemplo(silent){
 function vMais(){
   app.innerHTML=`<h2>Mais</h2>
   <div class="card list">
+   <div class="item" data-go="nv"><div class="grow"><div class="t">Conta e nuvem</div><div class="s">${Cloud.user?esc(Cloud.user.email)+' · '+Cloud.label():Cloud.enabled()?'Entre para salvar seus dados na internet':'Em configuração'}</div></div>›</div>
    <div class="item" data-go="emp"><div class="grow"><div class="t">Minha empresa</div><div class="s">Nome, logo, telefone, CNPJ, PIX, condições</div></div>›</div>
    <div class="item" data-go="cg"><div class="grow"><div class="t">Catálogo de serviços</div><div class="s">${D.catalogo.length} serviço(s) com preço padrão</div></div>›</div>
    <div class="item" data-go="cli"><div class="grow"><div class="t">Clientes</div><div class="s">${D.clientes.length} cadastrados</div></div>›</div>
@@ -689,8 +693,8 @@ function vMais(){
    <div class="item" data-go="bk"><div class="grow"><div class="t">Backup</div><div class="s">Salvar cópia ou restaurar os dados</div></div>›</div>
    <div class="item" data-go="ex"><div class="grow"><div class="t">Dados de teste</div><div class="s">${temExemplo()?'Exemplos carregados · toque para apagar':'Carregar exemplos para conhecer o app'}</div></div>›</div>
   </div>
-  <div class="card hint"><b>Importante:</b> os dados ficam guardados neste celular, dentro do navegador. Faça um backup toda semana (Mais → Backup) e guarde o arquivo no WhatsApp ou no iCloud/Drive. Se apagar os dados do navegador, só o backup recupera.</div>`;
-  app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,cg:vCatalogo})[el.dataset.go]());
+  ${Cloud.user?'':`<div class="card hint"><b>Importante:</b> sem entrar na conta, os dados ficam só neste celular. Entre em <b>Conta e nuvem</b> para salvar na internet, ou faça um backup toda semana (Mais → Backup).</div>`}`;
+  app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,cg:vCatalogo,nv:contaNuvem})[el.dataset.go]());
 }
 
 function telaExemplo(){
@@ -776,6 +780,144 @@ function backup(){
     s.querySelector('#bk-file').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.empresa||!Array.isArray(d.lanc))throw 0;
       const box=s.querySelector('#bk-msg');box.innerHTML='';askConfirm(box,`Substituir os dados atuais por este backup (${d.clientes.length} clientes, ${d.orcs.length} orçamentos, ${d.lanc.length} lançamentos)?`,async()=>{const fotos=d._fotos||[];delete d._fotos;for(const f of fotos)await FDB.put(f).catch(()=>{});D=Object.assign(blank(),d);save();close();render();toast('Backup restaurado')});
       box.querySelector('[data-y]').textContent='Sim, restaurar';}catch(e){toast('Arquivo inválido. Escolha um backup do SOS Gestão.')}};r.readAsText(f)};
+  });
+}
+
+// ---------- Nuvem (Supabase) ----------
+const SB_URL='', SB_KEY='';
+const SKEY='sosgestao.sync';
+const Cloud={sb:null,user:null,state:'off',timer:null,busy:false,
+  enabled(){return !!(SB_URL&&SB_KEY&&window.supabase)},
+  meta(){try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return{}}},
+  setMeta(m){try{localStorage.setItem(SKEY,JSON.stringify(Object.assign(this.meta(),m)))}catch(e){}},
+  label(){return this.user?({pending:'Salvando…',syncing:'Sincronizando…',ok:'Salvo na nuvem ✓',offline:'Sem internet · salvo no celular',error:'Falha ao salvar na nuvem',conflict:'Escolha qual versão manter'}[this.state]||'Gestão'):'Gestão'},
+  status(st){this.state=st;try{header()}catch(e){}},
+  async init(){
+    if(!this.enabled())return;
+    try{this.sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sosgestao-auth'}})}catch(e){console.error(e);return}
+    this.sb.auth.onAuthStateChange((ev,session)=>{
+      const u=session?session.user:null;const changed=(u&&u.id)!==(this.user&&this.user.id);this.user=u;
+      if(ev==='PASSWORD_RECOVERY')setTimeout(novaSenha,300);
+      if(changed){setTimeout(()=>{if(this.user)this.pull();else this.status('off');if(tab==='mais')render()},0)}
+    });
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&this.user&&this.state!=='conflict'){this.meta().dirty?this.push():this.pull()}});
+    window.addEventListener('online',()=>{if(this.user&&this.state!=='conflict'){this.meta().dirty?this.push():this.pull()}});
+  },
+  touch(){this.setMeta({dirty:true});if(!this.user||this.state==='conflict')return;clearTimeout(this.timer);this.status('pending');this.timer=setTimeout(()=>this.push(),1500)},
+  async push(){
+    if(!this.user||this.state==='conflict')return;
+    if(this.busy){clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500);return}
+    this.busy=true;this.status('syncing');
+    try{
+      const at=new Date().toISOString();
+      const {error}=await this.sb.from('sos_app_data').upsert({user_id:this.user.id,data:D,updated_at:at});
+      if(error)throw error;
+      this.setMeta({dirty:false,lastSync:at,userId:this.user.id});
+      await this.pushFotos();
+      this.status('ok');
+    }catch(e){console.error(e);this.status(navigator.onLine?'error':'offline')}
+    finally{this.busy=false}
+  },
+  async pushFotos(){
+    const up=new Set(this.meta().fotosUp||[]);
+    const ids=D.os.flatMap(o=>(o.fotos||[]).map(f=>f.id)).filter(id=>!up.has(id));
+    for(const id of ids){
+      const r=await FDB.get(id).catch(()=>null);if(!r)continue;
+      const blob=await (await fetch(r.data)).blob();
+      const {error}=await this.sb.storage.from('sos-fotos').upload(`${this.user.id}/${id}.jpg`,blob,{contentType:'image/jpeg',upsert:false});
+      if(error&&!/exist|duplicate/i.test(error.message||''))throw error;
+      up.add(id);this.setMeta({fotosUp:[...up]});
+    }
+  },
+  async fotoRemota(id){
+    if(!this.user)return null;
+    const {data,error}=await this.sb.storage.from('sos-fotos').download(`${this.user.id}/${id}.jpg`);
+    if(error||!data)return null;
+    const durl=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(data)});
+    await FDB.put({id,data:durl}).catch(()=>{});return {id,data:durl};
+  },
+  apagarFoto(id){if(this.user)this.sb.storage.from('sos-fotos').remove([`${this.user.id}/${id}.jpg`]).catch(()=>{})},
+  async pull(){
+    if(!this.user||this.busy)return;
+    this.status('syncing');
+    try{
+      const {data,error}=await this.sb.from('sos_app_data').select('data,updated_at').eq('user_id',this.user.id).maybeSingle();
+      if(error)throw error;
+      const m=this.meta();const sameUser=m.userId===this.user.id;
+      if(!data){ // primeira vez nesta conta: envia o que está no aparelho
+        this.setMeta({fotosUp:[],userId:this.user.id});this.state='ok';await this.push();
+        if(temDadosReais())toast('Seus dados foram enviados para a nuvem');return}
+      const remoteChanged=!sameUser||data.updated_at!==m.lastSync;
+      const localChanged=sameUser?!!m.dirty:temDadosReais();
+      if(!remoteChanged){if(m.dirty){this.state='ok';await this.push()}else this.status('ok');return}
+      if(localChanged){this.status('conflict');conflitoNuvem(data);return}
+      this.aplicar(data);
+    }catch(e){console.error(e);this.status(navigator.onLine?'error':'offline')}
+  },
+  aplicar(row){
+    document.querySelectorAll('.sheet').forEach(x=>x.remove());
+    D=Object.assign(blank(),row.data);try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
+    this.setMeta({dirty:false,lastSync:row.updated_at,userId:this.user.id,fotosUp:D.os.flatMap(o=>(o.fotos||[]).map(f=>f.id))});
+    this.state='ok';render();
+  }
+};
+function temDadosReais(){return D.clientes.some(x=>!x.ex)||D.orcs.some(x=>!x.ex)||D.os.some(x=>!x.ex)||D.lanc.some(x=>!x.ex)}
+function conflitoNuvem(row){
+  sheet('Qual versão manter?',`<p class="hint">Este celular tem dados que ainda não foram para a nuvem, e a nuvem também tem dados salvos em <b>${new Date(row.updated_at).toLocaleString('pt-BR')}</b> (${(row.data.clientes||[]).length} clientes, ${(row.data.orcs||[]).length} orçamentos, ${(row.data.lanc||[]).length} lançamentos).</p>
+   <p class="hint">Neste celular: ${D.clientes.length} clientes, ${D.orcs.length} orçamentos, ${D.lanc.length} lançamentos.</p>
+   <button class="btn y w" data-n>Usar os dados da nuvem</button>
+   <button class="btn l w" data-l style="margin-top:8px">Manter os deste celular e substituir a nuvem</button>
+   <p class="hint" style="margin-top:12px">Na dúvida, faça antes um backup deste celular em Mais → Backup.</p>`,(s,close)=>{
+    s.querySelector('[data-n]').onclick=()=>{close();Cloud.aplicar(row);toast('Dados da nuvem carregados')};
+    s.querySelector('[data-l]').onclick=()=>{close();Cloud.state='ok';Cloud.setMeta({userId:Cloud.user.id,dirty:true,fotosUp:[]});Cloud.push().then(()=>toast('Nuvem atualizada com os dados deste celular'))};
+  });
+}
+const erroAuth=e=>{const m=(e&&e.message)||'';
+  if(/invalid login/i.test(m))return 'E-mail ou senha incorretos.';
+  if(/not confirmed/i.test(m))return 'Confirme seu e-mail primeiro: abra o link que enviamos para você.';
+  if(/already registered|already been registered/i.test(m))return 'Este e-mail já tem conta. Toque em Entrar.';
+  if(/signups? not allowed|signup is disabled/i.test(m))return 'O cadastro de novas contas está desativado. Peça para criarem seu usuário.';
+  if(/password/i.test(m)&&/6|short|least/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';
+  if(/rate|too many|security purposes/i.test(m))return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.';
+  if(/fetch|network/i.test(m))return 'Sem conexão com a internet.';
+  return 'Não deu certo: '+m;};
+function contaNuvem(){
+  if(!Cloud.enabled()){sheet('Conta e nuvem','<p class="hint">A nuvem ainda está sendo configurada. Por enquanto, faça backups em Mais → Backup.</p>');return}
+  if(Cloud.user){
+    const m=Cloud.meta();
+    sheet('Conta e nuvem',`<div class="card"><div class="ftit">Conta</div><div style="font-weight:700;margin-top:4px">${esc(Cloud.user.email)}</div>
+      <div class="hint" style="margin-top:6px">${Cloud.label()}${m.lastSync?' · última sincronização '+new Date(m.lastSync).toLocaleString('pt-BR'):''}</div></div>
+      <p class="hint">Tudo o que você salva vai para a nuvem automaticamente. Em outro celular, é só entrar com o mesmo e-mail e senha.</p>
+      <button class="btn y w" data-sync>Sincronizar agora</button>
+      <button class="btn l w" data-out style="margin-top:8px">Sair da conta</button><div id="nv-msg"></div>`,(s,close)=>{
+      s.querySelector('[data-sync]').onclick=async()=>{if(Cloud.state==='conflict'){close();Cloud.state='ok';Cloud.pull();return}toast('Sincronizando…');Cloud.meta().dirty?await Cloud.push():await Cloud.pull();toast(Cloud.label())};
+      s.querySelector('[data-out]').onclick=()=>{const box=s.querySelector('#nv-msg');askConfirm(box,'Sair da conta? Os dados continuam neste celular, mas param de ir para a nuvem.',async()=>{await Cloud.sb.auth.signOut().catch(()=>{});Cloud.user=null;Cloud.status('off');close();render();toast('Você saiu da conta')});box.querySelector('[data-y]').textContent='Sim, sair'};
+    });
+    return;
+  }
+  sheet('Entrar na nuvem',`<p class="hint">Com uma conta, seus dados e fotos ficam salvos na internet e voltam se você trocar ou perder o celular.</p>
+    <label for="nv-email">E-mail</label><input id="nv-email" type="email" autocomplete="email" inputmode="email">
+    <label for="nv-pass">Senha</label><input id="nv-pass" type="password" autocomplete="current-password">
+    <div class="actions"><button class="btn l" data-up>Criar conta</button><button class="btn y" data-in>Entrar</button></div>
+    <button class="btn l w s" data-forgot style="margin-top:8px;border:0">Esqueci a senha</button>
+    <div id="nv-msg" class="hint" style="margin-top:8px"></div>`,(s,close)=>{
+    const msg=t=>{s.querySelector('#nv-msg').textContent=t};
+    const cred=()=>({email:s.querySelector('#nv-email').value.trim(),password:s.querySelector('#nv-pass').value});
+    const back=location.origin+location.pathname;
+    s.querySelector('[data-in]').onclick=async()=>{const c=cred();if(!c.email||!c.password){msg('Preencha e-mail e senha.');return}msg('Entrando…');
+      const {error}=await Cloud.sb.auth.signInWithPassword(c);if(error){msg(erroAuth(error));return}close();toast('Conectado')};
+    s.querySelector('[data-up]').onclick=async()=>{const c=cred();if(!c.email||c.password.length<6){msg('Use um e-mail válido e uma senha com pelo menos 6 caracteres.');return}msg('Criando conta…');
+      const {data,error}=await Cloud.sb.auth.signUp({...c,options:{emailRedirectTo:back}});if(error){msg(erroAuth(error));return}
+      if(data.session){close();toast('Conta criada')}else msg('Pronto! Enviamos um link para '+c.email+'. Abra o e-mail neste celular e toque no link para confirmar. Depois volte aqui e toque em Entrar.')};
+    s.querySelector('[data-forgot]').onclick=async()=>{const e=cred().email;if(!e){msg('Digite seu e-mail acima e toque de novo em "Esqueci a senha".');return}
+      const {error}=await Cloud.sb.auth.resetPasswordForEmail(e,{redirectTo:back});msg(error?erroAuth(error):'Enviamos um link para '+e+' para criar uma nova senha.')};
+  });
+}
+function novaSenha(){
+  sheet('Criar nova senha',`<label for="ns-p">Nova senha</label><input id="ns-p" type="password" autocomplete="new-password">
+   <button class="btn y w" data-s style="margin-top:12px">Salvar nova senha</button><div id="ns-msg" class="hint" style="margin-top:8px"></div>`,(s,close)=>{
+    s.querySelector('[data-s]').onclick=async()=>{const p=s.querySelector('#ns-p').value;if(p.length<6){s.querySelector('#ns-msg').textContent='Use pelo menos 6 caracteres.';return}
+      const {error}=await Cloud.sb.auth.updateUser({password:p});if(error){s.querySelector('#ns-msg').textContent=erroAuth(error);return}close();toast('Senha alterada')};
   });
 }
 
@@ -868,6 +1010,7 @@ function relatorioHTML(mes){
 function makeRelatorio(mes){return renderPDF(relatorioHTML(mes),cleanName('Relatorio '+mesNome(mes)+' - '+(D.empresa.nome||''))+'.pdf')}
 
 render();
+Cloud.init();
 </script>
 </body>
 </html>

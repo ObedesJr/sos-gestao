@@ -12,4 +12,4 @@ App de celular da SOS Reparos Residenciais: orçamentos e ordens de serviço em 
 - Finanças da empresa e pessoais, com contas a pagar e a receber, parcelas e lançamentos mensais.
 - Relatório mensal em PDF: faturamento, despesas, lucro, serviços, orçamentos e pendências.
 
-Usa [html2pdf.js](https://github.com/eKoopmans/html2pdf.js) 0.10.1 (licença MIT).
+Usa [html2pdf.js](https://github.com/eKoopmans/html2pdf.js) 0.10.1 e [supabase-js](https://github.com/supabase/supabase-js) 2.119.0 (licença MIT).
