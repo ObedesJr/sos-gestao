@@ -61,7 +61,7 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);text-transform:uppercase;le
 .btn{border:0;border-radius:12px;padding:12px 16px;font:700 15px var(--font);cursor:pointer;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.y{background:var(--yel);color:var(--ink)}
 .btn.wa{background:#1fa855;color:#fff}
-.btn.wa svg{width:20px;height:20px}
+.btn.wa svg,#bt-sair svg{width:20px;height:20px}
 .btn.l{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
 .btn.s{padding:8px 12px;font-size:13px;border-radius:10px}
 .btn.red{background:var(--bad)}
@@ -437,7 +437,7 @@ function askConfirm(container,msg,onYes){
   const c=document.createElement('div');c.className='confirm';
   c.innerHTML=`<div style="font-weight:700;margin-bottom:8px">${esc(msg)}</div><div class="row"><button class="btn red s" data-y>Sim, excluir</button><button class="btn l s" data-n>Cancelar</button></div>`;
   c.querySelector('[data-y]').onclick=onYes;c.querySelector('[data-n]').onclick=()=>c.remove();
-  container.appendChild(c);c.scrollIntoView({block:'nearest'});
+  container.appendChild(c);c.scrollIntoView({block:'center',behavior:'smooth'});
 }
 function render(){
   header();renderNav();
@@ -1275,7 +1275,10 @@ function vMais(){
    <div class="item" data-go="bk"><div class="grow"><div class="t">Backup</div><div class="s">Salvar cópia ou restaurar os dados</div></div>›</div>
    <div class="item" data-go="ex"><div class="grow"><div class="t">Dados de teste</div><div class="s">${temExemplo()?'Exemplos carregados · toque para apagar':'Carregar exemplos para conhecer o app'}</div></div>›</div>
   </div>
+  ${Cloud.user?`<button class="btn l w" id="bt-sair" style="margin-top:6px;color:var(--bad);border-color:var(--bad)">${SV.out}Sair da conta</button>
+   <p class="hint" style="text-align:center;margin:8px 0 0">Conectado como ${esc(contaNome(Cloud.user))}</p><div id="sair-msg"></div>`:''}
 `;
+  const bs=$('#bt-sair');bs&&(bs.onclick=()=>sairDaConta($('#sair-msg')));
   app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>({emp:editEmpresa,cli:vClientes,cat:editCats,bk:backup,ex:telaExemplo,cg:vCatalogo,nv:contaNuvem,rel:vRelatorios,emg:vEmergencia,seg:vSeguranca,pol:vPolitica})[el.dataset.go]());
 }
 
@@ -1521,6 +1524,12 @@ function loginForm(tipo,modo){
   };
   setTimeout(()=>id.focus(),50);
 }
+function sairDaConta(box,fechar){
+  askConfirm(box,'Sair da conta? Os dados saem deste celular, mas continuam guardados na nuvem para quando você entrar de novo.',async()=>{
+    if(Cloud.meta().dirty){await Cloud.push();if(Cloud.meta().dirty){box.innerHTML='<div class="confirm">Há alterações que ainda não foram para a nuvem. Conecte-se à internet e tente sair de novo.</div>';return}}
+    await Cloud.sb.auth.signOut().catch(()=>{});Cloud.user=null;await limparAparelho();Cloud.status('off');fechar&&fechar();tab='inicio';render();showLogin()});
+  box.querySelector('[data-y]').textContent='Sim, sair';
+}
 async function limparAparelho(){D=blank();try{localStorage.removeItem(KEY);localStorage.removeItem(SKEY)}catch(e){}await FDB.clear().catch(()=>{})}
 function temDadosReais(){return D.clientes.some(x=>!x.ex)||D.orcs.some(x=>!x.ex)||D.os.some(x=>!x.ex)||D.lanc.some(x=>!x.ex)}
 function conflitoNuvem(row){
@@ -1552,9 +1561,7 @@ function contaNuvem(){
       <button class="btn y w" data-sync>Sincronizar agora</button>
       <button class="btn l w" data-out style="margin-top:8px">Sair da conta</button><div id="nv-msg"></div>`,(s,close)=>{
       s.querySelector('[data-sync]').onclick=async()=>{if(Cloud.state==='conflict'){close();Cloud.state='ok';Cloud.pull();return}toast('Sincronizando…');Cloud.meta().dirty?await Cloud.push():await Cloud.pull();toast(Cloud.label())};
-      s.querySelector('[data-out]').onclick=()=>{const box=s.querySelector('#nv-msg');askConfirm(box,'Sair da conta? Os dados saem deste celular, mas continuam guardados na nuvem para quando você entrar de novo.',async()=>{
-        if(Cloud.meta().dirty){await Cloud.push();if(Cloud.meta().dirty){box.innerHTML='<div class="confirm">Há alterações que ainda não foram para a nuvem. Conecte-se à internet e tente sair de novo.</div>';return}}
-        await Cloud.sb.auth.signOut().catch(()=>{});Cloud.user=null;await limparAparelho();Cloud.status('off');close();render();showLogin()});box.querySelector('[data-y]').textContent='Sim, sair'};
+      s.querySelector('[data-out]').onclick=()=>sairDaConta(s.querySelector('#nv-msg'),close);
     });
     return;
   }
