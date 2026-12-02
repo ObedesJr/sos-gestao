@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="SOS Gestão">
@@ -16,7 +16,8 @@
   --yel:#FFC400; --yel2:#ffe58a; --ok:#1f8a4c; --bad:#c2372b; --info:#2c62b8;
   --r:14px; --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:manipulation}
+html{-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
 body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;-webkit-tap-highlight-color:transparent}
@@ -208,7 +209,7 @@ textarea{min-height:70px;resize:vertical}
 .ig-temas i{width:18px;height:18px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.15)}
 .ig-temas small{font-size:11px}
 .ig-fields{margin-top:6px}
-.ig-cap textarea{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent;min-height:150px;padding:12px 0;font-size:15px}
+.ig-cap textarea{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent;min-height:150px;padding:12px 0;font-size:16px}
 .ig-cap textarea:focus-visible{outline:none;border-color:#0095f6}
 .chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;white-space:nowrap;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font:600 13px var(--font);cursor:pointer}
