@@ -15,6 +15,14 @@ Link: https://obedesjr.github.io/sos-gestao/
 - Login por celular ou e-mail, dados na nuvem (Supabase) e backup.
 - Emergência (telefones oficiais e orientações), segurança e Política de Privacidade (LGPD).
 
+## Link próprio de cada cliente
+Cada cliente pode ter um link com o nome, a logo e o ícone dele na tela de início do celular, por exemplo `https://obedesjr.github.io/sos-gestao/sosreparos/`.
+1. Coloque a logo em `clientes/<pasta>/` e acrescente o cliente em `clientes.json`.
+2. Rode `python3 tools/gerar_clientes.py` (precisa de ffmpeg).
+3. Faça commit da pasta gerada.
+
+Sempre que o `index.html` mudar, rode o gerador de novo para os clientes receberem a atualização.
+
 ## Para cada cliente novo
 1. O cliente abre o link e cria a conta (celular ou e-mail).
 2. Em **Mais → Minha empresa**, coloca nome, logo, telefone, CNPJ/CPF, PIX e condições.

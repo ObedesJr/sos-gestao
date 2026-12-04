@@ -1,0 +1,11 @@
+[
+  {
+    "pasta": "sosreparos",
+    "nome": "SOS Reparos",
+    "nome_curto": "SOS Reparos",
+    "frase": "Solução rápida e com qualidade",
+    "servicos": ["Manutenção", "Pintura", "Elétrica", "Hidráulica", "Alvenaria"],
+    "logo": "clientes/sosreparos/logo-original.jpg",
+    "cor": "#0f0f0f"
+  }
+]
