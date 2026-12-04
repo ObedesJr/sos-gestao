@@ -1,7 +1,7 @@
 {
-  "name": "SOS Reparos",
-  "short_name": "SOS Reparos",
-  "description": "Orçamentos, serviços, finanças e clientes da SOS Reparos.",
+  "name": "SOS Gestão",
+  "short_name": "SOS Gestão",
+  "description": "Gestão para prestadores de serviço: orçamentos, ordens de serviço, finanças, clientes e Instagram.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

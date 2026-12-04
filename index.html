@@ -7,15 +7,15 @@
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="SOS Reparos">
+<meta name="apple-mobile-web-app-title" content="SOS Gestão">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="favicon-48.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f0f0f">
-<title>SOS Reparos</title>
+<title>SOS Gestão</title>
 
 <style>
-/* Layout: app de celular com barra de abas embaixo; cores da marca SOS Reparos (amarelo + preto) */
+/* Layout: app de celular com barra de abas embaixo; cores do produto SOS Gestão (laranja + preto) */
 :root{
   --ink:#111111; --ink2:#2a2a2a; --bg:#f4f2ec; --card:#fff; --line:#e3dfd4; --mut:#6d685c;
   --yel:#FF8A00; --yel2:#ffd2a1; --ok:#1f8a4c; --bad:#c2372b; --info:#2c62b8;
@@ -337,7 +337,7 @@ details.tip ol{margin:0;padding:0 16px 14px 34px;font-size:14px;line-height:1.5;
 <body>
 <header>
   <div class="logo" id="hlogo">SOS</div>
-  <div class="grow"><h1 id="hname">SOS Reparos</h1><small id="hsub">Gestão</small></div>
+  <div class="grow"><h1 id="hname">SOS Gestão</h1><small id="hsub">Gestão</small></div>
 </header>
 <main id="app"></main>
 <button class="fab" id="fab" aria-label="Novo">+</button>
@@ -355,7 +355,7 @@ const KEY='sosgestao.v1';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>new Date().toISOString().slice(0,10);
 const blank=()=>({
-  empresa:{nome:'SOS Reparos',resp:'Leonardo',tel:'(17) 99181-3679',doc:'',end:'',cidade:'',pix:'',email:'',logo:'',slogan:'Solução rápida e com qualidade',validade:15,
+  empresa:{nome:'',resp:'',tel:'',doc:'',end:'',cidade:'',pix:'',email:'',logo:'',slogan:'',validade:15,
     termos:'Pagamento: 50% na aprovação e 50% na conclusão. Materiais não inclusos, salvo indicação.'},
   clientes:[],orcs:[],os:[],lanc:[],catalogo:[],
   seq:{orc:{},os:{}},
@@ -396,7 +396,7 @@ function limpar(d){
 let D;
 try{D=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){D=blank()}
 D=limpar(D);
-const LOGO_PADRAO='logo-512.jpg';
+const LOGO_PADRAO='logo-sosgestao.png'; // logo do produto (só na interface do app)
 const logoSrc=()=>D.empresa.logo||LOGO_PADRAO;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Não consegui salvar no aparelho. Faça um backup.')}Cloud.touch()}
 
@@ -444,7 +444,7 @@ function renderNav(){
 }
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;render();window.scrollTo(0,0)}});
 function header(){
-  const e=D.empresa;$('#hname').textContent=e.nome||'Minha empresa';$('#hsub').textContent=(e.resp?e.resp+' · ':'')+Cloud.label();
+  const e=D.empresa;$('#hname').textContent=e.nome||'SOS Gestão';$('#hsub').textContent=(e.resp?e.resp+' · ':'')+Cloud.label();
   $('#hlogo').innerHTML=`<img src="${esc(logoSrc())}" alt="">`;
 }
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
@@ -494,10 +494,11 @@ function vInicio(){
   const contas=D.lanc.filter(l=>!isPago(l)&&l.data<=addDays(today(),7)).sort((a,b)=>a.data.localeCompare(b.data));
   const aRecLanc=sum(D.lanc.filter(l=>!isPago(l)&&l.tipo==='receita'),l=>l.valor);
   app.innerHTML=`
-  ${first?`<div class="banner"><div style="font-size:18px;font-weight:800;margin-bottom:6px">Bem-vindo, <b>${esc(D.empresa.resp||'')}</b></div>
+  ${first?`<div class="banner"><div style="font-size:18px;font-weight:800;margin-bottom:6px">Bem-vindo${D.empresa.resp?`, <b>${esc(D.empresa.resp)}</b>`:''}!</div>
    <div class="hint" style="color:#ddd">1. Confira os dados da empresa em <b>Mais → Minha empresa</b> (logo, PIX, CNPJ).<br>2. Toque no <b>+</b> para criar o primeiro orçamento.<br>3. Aprovou? Vira ordem de serviço. Concluiu e recebeu? Entra sozinho nas finanças da empresa.</div>
    <button class="btn y s" id="bn-ex" style="margin-top:12px">Ver com dados de exemplo</button></div>`:''}
   ${temExemplo()?`<div class="card hint" style="background:#fff1e0;border-color:#ffd2a1">Você está vendo <b>dados de exemplo</b>. Para apagar: Mais → Dados de teste.</div>`:''}
+  ${!D.empresa.nome?`<div class="card" style="border-color:var(--yel);background:#fff7ee"><b style="font-size:16px">Configure a sua empresa</b><p class="hint" style="margin:6px 0 10px">Coloque o nome, a logo, o telefone e o PIX. Eles aparecem nos seus orçamentos, ordens de serviço e posts.</p><button class="btn y s" id="bt-cfg">Configurar agora</button></div>`:''}
   <button class="emg-btn" id="bt-emg">${SV.siren}<span>Emergência e telefones úteis</span>›</button>
   <h2>Resumo de ${mesNome(m).toLowerCase()}</h2>
   <div class="stats">
@@ -514,6 +515,7 @@ function vInicio(){
   $('#bn-ex')&&($('#bn-ex').onclick=()=>{carregarExemplo();render();toast('Exemplos carregados')});
   app.querySelectorAll('[data-l]').forEach(el=>el.onclick=()=>editLanc(D.lanc.find(l=>l.id===el.dataset.l)));
   $('#bt-emg').onclick=vEmergencia;
+  $('#bt-cfg')&&($('#bt-cfg').onclick=editEmpresa);
   bindItems();
 }
 function mesNome(m){const[y,mm]=m.split('-');const t=new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)}
@@ -610,7 +612,7 @@ function viewOrc(id){
     const q=k=>s.querySelector(k);
     const prep=prepararEnvio('orc',o);setTimeout(()=>{prep().catch(()=>{})},400);
     q('[data-wapdf]').onclick=()=>enviarWhats('orc',o,prep);
-    q('[data-pdf]').onclick=async()=>{try{toast('Preparando o PDF…');await shareOrSave(await prep(),nomeDoc('orc',o),'application/pdf')}catch(e){toast('Não consegui gerar o PDF')}};
+    q('[data-pdf]').onclick=async()=>{if(!exigeEmpresa())return;try{toast('Preparando o PDF…');await shareOrSave(await prep(),nomeDoc('orc',o),'application/pdf')}catch(e){toast('Não consegui gerar o PDF')}};
     q('[data-wa]').onclick=()=>{if(!c.tel){toast('Cadastre o WhatsApp do cliente');return}location.href=waLink(c.tel,resumoTxt('Orçamento',o))};
     q('[data-ed]').onclick=()=>{close();editOrc(o)};
     q('[data-ap]')&&(q('[data-ap]').onclick=()=>{o.status='aprovado';const os=criarOSdeOrc(o);save();close();render();toast('OS '+os.num+' criada');editOS(os)});
@@ -999,7 +1001,7 @@ function pickFotos(max,titulo,onDone){
 // desenho
 const FMT={feed:[1080,1350],story:[1080,1920]};
 const TEMAS={
- sos:{nome:'SOS',bg:'#151515',acc:'#FF8A00',ink:'#151515',txt:'#ffffff',ph:'#2a2a2a',mut:'#8a8a8a'},
+ sos:{nome:'Padrão',bg:'#151515',acc:'#FF8A00',ink:'#151515',txt:'#ffffff',ph:'#2a2a2a',mut:'#8a8a8a'},
  claro:{nome:'Claro',bg:'#ffffff',acc:'#FF8A00',ink:'#151515',txt:'#151515',ph:'#eeeeee',mut:'#8a8a8a'},
  azul:{nome:'Azul',bg:'#0d2b4e',acc:'#FF8A00',ink:'#0d2b4e',txt:'#ffffff',ph:'#1d3d63',mut:'#9fb3c8'},
  verde:{nome:'Verde',bg:'#0f3d2e',acc:'#F2C94C',ink:'#0f3d2e',txt:'#ffffff',ph:'#1d5543',mut:'#a3c9b8'},
@@ -1024,7 +1026,7 @@ function moldura(A){const{g,W,H,top,bot}=A;const e=D.empresa;
 function semFoto(g,x,y,w,h){g.fillStyle=T.ph;g.fillRect(x,y,w,h);g.fillStyle=T.mut;g.font='700 34px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Escolha uma foto',x+w/2,y+h/2);g.textBaseline='alphabetic'}
 async function desenhar(t,st){T=TEMAS[st.tema]||TEMAS.sos;
   const A=cv(st.fmt),{g,W}=A;const{y0,y1}=moldura(A);const h=y1-y0;
-  const lg=await loadImg(logoSrc()).catch(()=>null);
+  const lg=D.empresa.logo?await loadImg(D.empresa.logo).catch(()=>null):null;
   if(lg){const r=46,cx=24+r,cy=A.top+55;g.save();g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.closePath();g.fillStyle='#000';g.fill();g.clip();g.drawImage(lg,cx-r,cy-r,r*2,r*2);g.restore()}
   const imgs=await Promise.all((st.fotos||[]).map(async f=>{const s=await fotoSrc(f);return s?loadImg(s).catch(()=>null):null}));
   if(t==='antesdepois'){const hh=(h-10)/2;[[imgs[0],'ANTES','#151515','#ffffff'],[imgs[1],'DEPOIS',T.acc,T.ink]].forEach(([im,l,bg,fg],i)=>{const y=y0+i*(hh+10);im?coverImg(g,im,0,y,W,hh):semFoto(g,0,y,W,hh);chip(g,l,30,y+28,bg,fg,42)});
@@ -1231,9 +1233,10 @@ function editCatItem(c,after){
 }
 
 // ---------- dados de teste ----------
-function temExemplo(){return D.clientes.some(x=>x.ex)||D.lanc.some(x=>x.ex)||D.catalogo.some(x=>x.ex)}
+function temExemplo(){return !!D.empresa.exEmp||D.clientes.some(x=>x.ex)||D.lanc.some(x=>x.ex)||D.catalogo.some(x=>x.ex)}
 function carregarExemplo(){
   apagarExemplo(true);
+  if(!D.empresa.nome){Object.assign(D.empresa,{nome:'Minha Empresa (exemplo)',tel:'(00) 00000-0000',slogan:'Serviço de qualidade',exEmp:true})}
   const hoje=new Date();const dia=n=>{const d=new Date(hoje);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
   const ano=hoje.getFullYear();let n=0;const nx=()=>'EX'+String(++n).padStart(2,'0')+'-'+ano;
   const C=[['Maria Aparecida (exemplo)','(17) 99100-0001','Rua das Acácias, 45 - Centro'],['João Pereira (exemplo)','(17) 99100-0002','Av. Brasil, 1200 - Jd. América'],['Ana Souza (exemplo)','(17) 99100-0003','Rua XV de Novembro, 88'],['Carlos Lima (exemplo)','(17) 99100-0004','Rua Bahia, 310 - Vila Nova']]
@@ -1282,6 +1285,7 @@ function carregarExemplo(){
 }
 function apagarExemplo(silent){
   D.clientes=D.clientes.filter(x=>!x.ex);D.orcs=D.orcs.filter(x=>!x.ex);D.os=D.os.filter(x=>!x.ex);D.lanc=D.lanc.filter(x=>!x.ex);D.catalogo=D.catalogo.filter(x=>!x.ex);
+  if(D.empresa.exEmp){Object.assign(D.empresa,{nome:'',tel:'',slogan:''});delete D.empresa.exEmp}
   if(!silent){save();render();toast('Dados de exemplo apagados')}
 }
 // ---------- Mais ----------
@@ -1345,11 +1349,11 @@ function editEmpresa(){
   const e=D.empresa;const ano=new Date().getFullYear();
   const f=(id,lab,v,ph='',im='')=>`<label for="${id}">${lab}</label><input id="${id}" value="${esc(v)}" placeholder="${ph}" ${im?`inputmode="${im}"`:''}>`;
   sheet('Minha empresa',`
-   <label>Logo</label><div class="row"><div class="logo" style="width:64px;height:64px;border-radius:12px;background:var(--yel);display:grid;place-items:center;overflow:hidden;font-weight:900" id="e-prev"><img src="${esc(logoSrc())}" style="width:100%;height:100%;object-fit:cover" alt=""></div>
-   <label class="btn l s" style="margin:0;text-transform:none;letter-spacing:0" for="e-logo">Escolher imagem</label><input type="file" id="e-logo" accept="image/*" hidden>${e.logo?'<button class="btn l s" id="e-rmlogo">Usar logo padrão</button>':''}</div>
+   <label>Logo</label><div class="row"><div class="logo" style="width:64px;height:64px;border-radius:12px;background:var(--yel);display:grid;place-items:center;overflow:hidden;font-weight:900" id="e-prev">${e.logo?`<img src="${esc(e.logo)}" style="width:100%;height:100%;object-fit:cover" alt="">`:'<span style="font-size:11px;text-align:center;line-height:1.2">Sua<br>logo</span>'}</div>
+   <label class="btn l s" style="margin:0;text-transform:none;letter-spacing:0" for="e-logo">Escolher imagem</label><input type="file" id="e-logo" accept="image/*" hidden>${e.logo?'<button class="btn l s" id="e-rmlogo">Remover logo</button>':''}</div>
    ${f('e-nome','Nome da empresa',e.nome)}${f('e-slogan','Frase',e.slogan)}${f('e-resp','Responsável',e.resp)}
    <div class="g2"><div>${f('e-tel','Telefone / WhatsApp',e.tel,'','tel')}</div><div>${f('e-doc','CNPJ / CPF',e.doc)}</div></div>
-   ${f('e-email','E-mail',e.email,'','email')}${f('e-end','Endereço',e.end)}${f('e-cidade','Cidade / UF',e.cidade,'Ex.: São José do Rio Preto - SP')}
+   ${f('e-email','E-mail',e.email,'','email')}${f('e-end','Endereço',e.end)}${f('e-cidade','Cidade / UF',e.cidade,'Ex.: Sua cidade - UF')}
    ${f('e-pix','Chave PIX',e.pix)}
    <div class="g2"><div>${f('e-val','Validade padrão (dias)',e.validade,'','numeric')}</div><div>${f('e-seq','Próximo nº orçamento',(D.seq.orc[ano]||0)+1,'','numeric')}</div></div>
    <label for="e-termos">Condições padrão do orçamento</label><textarea id="e-termos">${esc(e.termos)}</textarea>
@@ -1357,7 +1361,7 @@ function editEmpresa(){
     let logo=e.logo;
     s.querySelector('#e-logo').onchange=ev=>{const file=ev.target.files[0];if(!file)return;const img=new Image();const r=new FileReader();
       r.onload=()=>{img.onload=()=>{const c=document.createElement('canvas');const k=Math.min(1,320/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);logo=c.toDataURL('image/jpeg',.88);s.querySelector('#e-prev').innerHTML=`<img src="${esc(logo)}" style="width:100%;height:100%;object-fit:cover" alt="">`};img.src=r.result};r.readAsDataURL(file)};
-    const rm=s.querySelector('#e-rmlogo');rm&&(rm.onclick=()=>{logo='';s.querySelector('#e-prev').innerHTML=`<img src="${LOGO_PADRAO}" style="width:100%;height:100%;object-fit:cover" alt="">`});
+    const rm=s.querySelector('#e-rmlogo');rm&&(rm.onclick=()=>{logo='';s.querySelector('#e-prev').innerHTML='<span style="font-size:11px;text-align:center;line-height:1.2">Sua<br>logo</span>'});
     s.querySelector('[data-c]').onclick=close;
     s.querySelector('[data-s]').onclick=()=>{const q=k=>s.querySelector(k).value.trim();
       Object.assign(e,{logo,nome:q('#e-nome'),slogan:q('#e-slogan'),resp:q('#e-resp'),tel:q('#e-tel'),doc:q('#e-doc'),email:q('#e-email'),end:q('#e-end'),cidade:q('#e-cidade'),pix:q('#e-pix'),validade:+q('#e-val')||15,termos:s.querySelector('#e-termos').value});
@@ -1520,9 +1524,9 @@ const IC={
  back:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'};
 function showLogin(){const el=$('#login');el.hidden=false;loginInicio()}
 function hideLogin(){$('#login').hidden=true}
-function loginMarca(){const e=D.empresa;return `<div class="lg-brand"><div class="lg-logo"><img src="${esc(logoSrc())}" alt="${esc(e.nome||'SOS Reparos')}"></div>
-  ${e.logo?`<h1 class="lg-name">${esc(e.nome)}</h1>`:''}<p class="lg-sub">${esc(e.slogan||'Solução rápida e com qualidade')}</p>
-  <div class="lg-servs">${['Manutenção','Pintura','Elétrica','Hidráulica','Alvenaria'].join('<i></i>')}</div></div>`}
+function loginMarca(){return `<div class="lg-brand"><div class="lg-logo"><img src="${LOGO_PADRAO}" alt="SOS Gestão"></div>
+  <p class="lg-sub">Gestão para prestadores de serviço</p>
+  <div class="lg-servs">${['Orçamentos','Serviços','Finanças','Clientes','Instagram'].join('<i></i>')}</div></div>`}
 function loginInicio(){
   const el=$('#login');
   el.innerHTML=`<div class="lg-wrap">${loginMarca()}
@@ -1650,7 +1654,7 @@ function docHTML(kind,o,fotos){
   const e=D.empresa,c=cli(o.clienteId);const isOrc=kind==='orc';
   const venc=isOrc?(()=>{const d=new Date(o.data+'T12:00');d.setDate(d.getDate()+(+o.validade||15));return d.toISOString().slice(0,10)})():'';
   return `<div class="doc">
-   <div class="hd"><div class="brand"><img src="${esc(logoSrc())}"><div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.slogan||'')}<br>${esc(e.tel)}${e.email?' · '+esc(e.email):''}${e.doc?'<br>CNPJ/CPF: '+esc(e.doc):''}${e.end||e.cidade?'<br>'+esc([e.end,e.cidade].filter(Boolean).join(' · ')):''}</div></div></div>
+   <div class="hd"><div class="brand">${e.logo?`<img src="${esc(e.logo)}">`:''}<div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.slogan||'')}<br>${esc(e.tel)}${e.email?' · '+esc(e.email):''}${e.doc?'<br>CNPJ/CPF: '+esc(e.doc):''}${e.end||e.cidade?'<br>'+esc([e.end,e.cidade].filter(Boolean).join(' · ')):''}</div></div></div>
    <div class="ti"><div class="k">${isOrc?'ORÇAMENTO':'ORDEM DE SERVIÇO'}</div><div class="n">Nº ${esc(o.num)}</div><div class="d">Data: ${fdate(o.data)}${!isOrc&&o.hora?' às '+o.hora:''}${isOrc?'<br>Válido até: '+fdate(venc):''}</div></div></div>
    <div class="box"><div class="l">Cliente</div><b style="font-size:15px">${esc(c.nome)}</b><br>${[c.tel,c.doc?'CPF/CNPJ: '+c.doc:'',(!isOrc&&o.end)||c.end].filter(Boolean).map(esc).join(' · ')}</div>
    ${!isOrc&&o.titulo?`<div class="box"><div class="l">Serviço</div>${esc(o.titulo)}</div>`:''}
@@ -1669,7 +1673,9 @@ function gerarPDF(html){ // um PDF por vez, porque todos usam a mesma área esco
     try{return await html2pdf().set({margin:0,image:{type:'jpeg',quality:.92},html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},pagebreak:{mode:['css','legacy'],avoid:['tr','.fimg','.box','.kpis','h4']},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']}}).from(host.firstElementChild).outputPdf('blob')}
     finally{host.innerHTML=''}});
   pdfFila=run.catch(()=>{});return run}
+function exigeEmpresa(){if(D.empresa.nome)return true;document.querySelectorAll('.sheet').forEach(x=>x.remove());toast('Antes, coloque o nome da sua empresa.');editEmpresa();return false}
 async function renderPDF(html,name){
+  if(!exigeEmpresa())return;
   if(!window.html2pdf){toast('Gerador de PDF indisponível neste navegador.');return}
   toast('Gerando PDF…');
   try{const blob=await gerarPDF(html);await shareOrSave(blob,name,'application/pdf')}
@@ -1684,6 +1690,7 @@ function msgWhats(kind,o){const c=cli(o.clienteId),e=D.empresa;const nome=c.nome
 // Gera o PDF assim que a tela abre, para o envio sair na hora do toque (o iPhone exige isso para compartilhar)
 function prepararEnvio(kind,o){let p=null;return ()=>p||(p=(async()=>gerarPDF(docHTML(kind,o,kind==='os'?await fotosDaOS(o):null)))())}
 async function enviarWhats(kind,o,prep){
+  if(!exigeEmpresa())return;
   if(!window.html2pdf){toast('Gerador de PDF indisponível neste navegador.');return}
   const c=cli(o.clienteId),txt=msgWhats(kind,o),name=nomeDoc(kind,o);
   try{toast('Preparando o PDF…');const blob=await prep();
@@ -1716,7 +1723,7 @@ function relatorioHTML(mes){
   const pesE=sum(pes.filter(l=>l.tipo==='receita'),l=>l.valor),pesS=sum(pes.filter(l=>l.tipo==='despesa'),l=>l.valor);
   const cls=v=>v>=0?'pos':'neg';
   return `<div class="doc">
-   <div class="hd"><div class="brand"><img src="${esc(logoSrc())}"><div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.resp||'')}${e.doc?' · CNPJ/CPF: '+esc(e.doc):''}<br>${esc(e.tel)}</div></div></div>
+   <div class="hd"><div class="brand">${e.logo?`<img src="${esc(e.logo)}">`:''}<div><div class="nm">${esc(e.nome)}</div><div class="sb">${esc(e.resp||'')}${e.doc?' · CNPJ/CPF: '+esc(e.doc):''}<br>${esc(e.tel)}</div></div></div>
    <div class="ti"><div class="k">RELATÓRIO MENSAL</div><div class="n">${mesNome(mes)}</div><div class="d">Emitido em ${fdate(today())}</div></div></div>
    <h4>Empresa</h4>
    <div class="kpis">

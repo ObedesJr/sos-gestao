@@ -1,15 +1,28 @@
 # SOS Gestão
 
-App de celular da SOS Reparos Residenciais: orçamentos e ordens de serviço em PDF, agenda, clientes e finanças da empresa e pessoais.
+Aplicativo de gestão para prestadores de serviço (manutenção, reparos, elétrica, hidráulica, pintura, montagem e afins). Funciona no navegador do celular e pode ser adicionado à tela de início como um app.
 
-- Abra o link no Safari (iPhone) ou Chrome (Android) e use "Adicionar à Tela de Início".
-- Os dados ficam no próprio aparelho. Faça backup em Mais → Backup.
-- Para conhecer o app: Mais → Dados de teste.
+Link: https://obedesjr.github.io/sos-gestao/
 
 ## O que o app faz
-- Orçamentos e ordens de serviço em PDF, com catálogo de serviços e preços padrão.
-- Fotos de antes e depois na OS (aparecem no PDF) e montagem de imagem para o Instagram.
-- Finanças da empresa e pessoais, com contas a pagar e a receber, parcelas e lançamentos mensais.
-- Relatório mensal em PDF: faturamento, despesas, lucro, serviços, orçamentos e pendências.
+- Orçamentos e ordens de serviço em PDF com a marca do cliente, enviados pelo WhatsApp.
+- Catálogo de serviços com preço padrão.
+- Fotos de antes e depois em cada ordem de serviço.
+- Finanças da empresa e pessoais, contas a pagar e a receber, parcelas e retiradas.
+- Relatórios na tela e em PDF: faturamento, lucro, ticket médio, serviços e clientes que mais faturam.
+- Histórico de clientes: quem deve, quem sumiu, anotações e fotos.
+- Posts prontos para o Instagram (feed e story) com temas de cores.
+- Login por celular ou e-mail, dados na nuvem (Supabase) e backup.
+- Emergência (telefones oficiais e orientações), segurança e Política de Privacidade (LGPD).
+
+## Para cada cliente novo
+1. O cliente abre o link e cria a conta (celular ou e-mail).
+2. Em **Mais → Minha empresa**, coloca nome, logo, telefone, CNPJ/CPF, PIX e condições.
+3. Em **Mais → Catálogo de serviços**, cadastra os serviços com preço.
+
+Para conhecer o app sem dados reais: **Mais → Dados de teste**.
+
+## Tecnologia
+Página única (`index.html`) hospedada no GitHub Pages, com dados no Supabase (tabela `sos_app_data` e armazenamento `sos-fotos`, protegidos por RLS).
 
 Usa [html2pdf.js](https://github.com/eKoopmans/html2pdf.js) 0.10.1 e [supabase-js](https://github.com/supabase/supabase-js) 2.119.0 (licença MIT).
